@@ -1,0 +1,23 @@
+import { test } from 'node:test'; import assert from 'node:assert/strict';
+import { PGlite } from '@electric-sql/pglite';
+import { commerce } from '../src/service.ts'; import { seed } from '../src/seed.ts';
+test('order flow on real data', async () => {
+  const pg = new PGlite();
+  await seed(pg as any, s => pg.exec(s));
+  const api = commerce(fn => pg.transaction(t => fn(t as any)) as any);
+  const user = async () => api.userFromToken((await api.createEvalUser({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 500 })).token);
+  const a = await user(), b = await user();
+  const [r] = await api.searchRestaurants(a);
+  const [d] = await api.getMenu(a, r.id);
+  await api.setCartItem(a, d.id, 1);
+  const old = await api.previewOrder(a);
+  await api.setCartItem(a, d.id, 2);
+  await assert.rejects(api.placeOrder(a, old.confirmationId), /invalid_confirmation/);
+  const fresh = await api.previewOrder(a);
+  await assert.rejects(api.placeOrder(b, fresh.confirmationId), /empty_cart/);
+  const order = await api.placeOrder(a, fresh.confirmationId);
+  await api.setCartItem(a, d.id, 2);
+  await assert.rejects(api.placeOrder(a, fresh.confirmationId), /invalid_confirmation/);
+  await assert.rejects(api.trackOrder(b, order.orderId), /no_order/);
+  assert.equal((await api.cancelOrder(a, order.orderId)).status, 'CANCELLED');
+});

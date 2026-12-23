@@ -1,0 +1,48 @@
+# Twiggy Genie — Architecture
+
+## Shape
+```
+Genie (Next.js) ──MCP client──┐
+                              ├─> MCP server (/mcp) ─> commerce service ─> rules ─> Postgres
+External MCP clients ─────────┘
+REST (/api/...) ─────────────────────────────────────> commerce service
+```
+Genie uses the same MCP tools as outside clients, so there is one path to test.
+
+## Stack
+TypeScript on Node 22, Postgres, official MCP TypeScript SDK, Next.js with the Vercel AI SDK for Genie.
+
+## Code map
+| Path | Role | State |
+| --- | --- | --- |
+| `db/schema.sql` | Tables | Built |
+| `src/rules.ts` | Pure diet, allergen, hours, ETA, budget checks | Built |
+| `src/service.ts` | Transactions, cart, preview, place, track, cancel | Built |
+| `src/seed.ts` | Loads the dataset | Built, not run on a real server |
+| `src/server.ts` | `POST /api/eval/token` | Built, not run on a real server |
+| `src/mcp.ts`, `web/`, `eval/` | MCP server, Genie, evals | Planned |
+
+## Order safety
+1. `preview_order` stores a confirmation tied to the user and a hash of cart, prices, address and diet profile. It lasts 5 minutes.
+2. `place_order` locks the user row, rechecks the cart and consumes the confirmation in one update.
+3. Above ₹2,000 it also needs `confirmHighValue`.
+
+The id lives in code because a prompt can be talked out of a rule; a database condition cannot. It does not prove a human agreed. Genie therefore blocks `place_order` until the user says "yes" after the preview, and again for high value. External clients can set the flag themselves, which is a known limit.
+
+## Injection defence
+Descriptions are never returned by any tool. No tool can change the address. Order approval comes only from the user's own message.
+
+## Ask or act
+Act when diet, allergens and a dish or cuisine give a safe cart. Ask one question when the request has no food signal ("something nice") or refers to nothing ("make it two" on an empty cart). Refuse with an alternative when a rule blocks the request.
+
+## Order status
+Derived from elapsed time: PLACED, ACCEPTED (1 min), PREPARING (3 min), OUT_FOR_DELIVERY (prep time), DELIVERED (ETA). `SIM_SPEED` speeds it up.
+
+## Settings
+`DATABASE_URL`, `PORT`, `ENFORCE_HOURS` (1 checks opening hours in IST), `SIM_SPEED`.
+
+## Open items
+- Enforce a stated delivery-time limit in `preview_order`, not only in search.
+- Password hashing, login and REST routes.
+- Rate limiting on the token endpoint.
+- A concurrency test on real Postgres.

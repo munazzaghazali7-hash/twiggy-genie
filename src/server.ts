@@ -94,9 +94,10 @@ function mapErrorStatus(err: any): { status: number; error: string } {
 }
 
 export function createRequestHandler(api: CommerceApi, opts?: { rateLimitMax?: number; rateLimitWindowMs?: number }) {
+  const configuredRateLimitMax = Number(process.env.TOKEN_RATE_LIMIT_MAX);
   const tokenLimit = createRateLimiter({
     windowMs: opts?.rateLimitWindowMs ?? 60_000,
-    max: opts?.rateLimitMax ?? 30,
+    max: opts?.rateLimitMax ?? (Number.isInteger(configuredRateLimitMax) && configuredRateLimitMax > 0 ? configuredRateLimitMax : 120),
   });
 
   const requireAuth = async (req: IncomingMessage) => {

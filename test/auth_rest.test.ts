@@ -6,11 +6,11 @@ import { commerce } from '../src/service.ts';
 import { seed } from '../src/seed.ts';
 import { createApiServer } from '../src/server.ts';
 
-async function startTestServer(rateLimitMax = 50) {
+async function startTestServer(rateLimitMax: number | null = 50) {
   const pg = new PGlite();
   await seed(pg as any, s => pg.exec(s));
   const api = commerce(fn => pg.transaction(t => fn(t as any)) as any);
-  const server = createApiServer(api, { rateLimitMax, rateLimitWindowMs: 60_000 });
+  const server = createApiServer(api, { ...(rateLimitMax === null ? {} : { rateLimitMax }), rateLimitWindowMs: 60_000 });
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address() as AddressInfo;
   const baseUrl = `http://127.0.0.1:${port}`;
@@ -166,5 +166,25 @@ test('rate limits eval token endpoint', async () => {
     assert.deepEqual(statuses, [200, 200, 200, 429]);
   } finally {
     await close();
+  }
+});
+
+test('uses TOKEN_RATE_LIMIT_MAX when no rate limit option is supplied', async () => {
+  const previousMax = process.env.TOKEN_RATE_LIMIT_MAX;
+  process.env.TOKEN_RATE_LIMIT_MAX = '1';
+  const { baseUrl, close } = await startTestServer(null);
+  try {
+    const body = JSON.stringify({ diet: 'veg', allergens: [], city: 'Bengaluru', budget: 500 });
+    const request = () => fetch(`${baseUrl}/api/eval/token`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body,
+    });
+    assert.equal((await request()).status, 200);
+    assert.equal((await request()).status, 429);
+  } finally {
+    await close();
+    if (previousMax === undefined) delete process.env.TOKEN_RATE_LIMIT_MAX;
+    else process.env.TOKEN_RATE_LIMIT_MAX = previousMax;
   }
 });

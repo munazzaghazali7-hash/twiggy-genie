@@ -18,9 +18,12 @@ TypeScript on Node 22, Postgres, official MCP TypeScript SDK, Next.js with the V
 | `db/schema.sql` | Tables | Built |
 | `src/rules.ts` | Pure diet, allergen, hours, ETA, budget checks | Built |
 | `src/service.ts` | Transactions, cart, preview, place, track, cancel | Built |
-| `src/seed.ts` | Loads the dataset | Built, not run on a real server |
-| `src/server.ts` | `POST /api/eval/token` | Built, not run on a real server |
-| `src/mcp.ts`, `web/`, `eval/` | MCP server, Genie, evals | Planned |
+| `src/seed.ts` | Loads the dataset | Built |
+| `src/server.ts` | HTTP server, auth and commerce REST API, health and metadata endpoints | Built |
+| `src/mcp.ts` | Authenticated Streamable HTTP MCP server at `/mcp` | Built |
+| `web/` | Next.js Genie chat, auth and profile pages | Built |
+| `eval/` | Deterministic MCP eval runner and 40-intent report | Built |
+| `test/` | Rules, auth/REST, order-flow and MCP tests | Built |
 
 ## Order safety
 1. `preview_order` stores a confirmation tied to the user and a hash of cart, prices, address and diet profile. It lasts 5 minutes.
@@ -39,10 +42,8 @@ Act when diet, allergens and a dish or cuisine give a safe cart. Ask one questio
 Derived from elapsed time: PLACED, ACCEPTED (1 min), PREPARING (3 min), OUT_FOR_DELIVERY (prep time), DELIVERED (ETA). `SIM_SPEED` speeds it up.
 
 ## Settings
-`DATABASE_URL`, `PORT`, `ENFORCE_HOURS` (1 checks opening hours in IST), `SIM_SPEED`.
+`DATABASE_URL`, `PORT`, `ENFORCE_HOURS` (1 checks opening hours in IST), `SIM_SPEED`, and `TOKEN_RATE_LIMIT_MAX` (maximum token/auth requests per client IP per minute; defaults to 120).
 
 ## Open items
 - Enforce a stated delivery-time limit in `preview_order`, not only in search.
-- Password hashing, login and REST routes.
-- Rate limiting on the token endpoint.
 - A concurrency test on real Postgres.

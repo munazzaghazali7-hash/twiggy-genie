@@ -17,5 +17,13 @@ Read before changing anything: `docs/rules.md`, `docs/architecture.md`, `docs/ph
 - Do not invent colors, fonts or radii. Use `docs/design.md`.
 - Keep eval numbers honest, including failures. Log each failure and its fix in `docs/eval-log.md`.
 
+## Skills
+Project skills are in `.agents/skills`. Say which skill you are using.
+- Before starting a phase, use `concise-planning` and show the checklist before editing.
+- For anything touching diet, allergens, budget, confirmation or injections, use `test-driven-development`: write the failing test first.
+- Before saying a task is done, use `lint-and-validate`. Report which checks ran and which did not. There is no `lint` script, only `npm run typecheck` and `npm test`.
+- For UI work on the Genie chat and cart panel, use `break-ui` and `fix-layout-shift`. Check motion with `review-animations` and `animation-performance`.
+- `docs/design.md` wins over any skill's design opinions.
+
 ## Known gaps
-Sign-up and login, REST routes, the MCP server, Genie and the eval script are not built. A stated delivery-time limit is not yet enforced in `preview_order`.
+Built: auth, REST routes, MCP server, Genie, eval script. Not done: a public deployment, a run in MCP Inspector, and an eval that uses a real LLM (the current 40/40 is a deterministic script). An outside MCP client can set `confirmHighValue` itself; only Genie enforces the second confirmation.

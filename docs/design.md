@@ -693,3 +693,7 @@ How the backend maps onto the components above. No new colors, type or radii.
 ## Implementation rationale
 
 Inter remains the fallback for Unica77 so the same compact grotesk character survives when the licensed face is unavailable. IBM Plex Mono distinguishes machine-facing labels and traces from conversational copy. The blurred speed ribbons suggest lateral movement while staying behind the hero action. Arrows appear only where the destination or next action benefits from a directional cue.
+
+## Genie motion
+
+Keep motion on transform and opacity. The opener's speed bands drift slowly behind the capsule; landing sections reveal once as they enter view. The hero device types and clears its sample request in a quiet loop. Genie messages and tool traces enter with a short upward fade; cart rows enter and leave with the same restrained movement, and the total counts to its new value. Order progress advances as the status changes. Use the existing easing tokens where available, keep movement small, and honor `prefers-reduced-motion` by removing movement and loops.

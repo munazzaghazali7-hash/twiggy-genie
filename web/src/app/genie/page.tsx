@@ -1,8 +1,10 @@
 'use client';
 
+import { CheckCircle } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { NavHeader } from '@/components/NavHeader';
+import { CountUp } from '@/components/GenieMotion';
 import { apiFetch, getStoredToken } from '@/lib/api';
 import type { CartView, ChatMessage, OrderPreview, OrderRecord, ToolTrace, UserProfile } from '@/lib/types';
 
@@ -26,6 +28,7 @@ export default function GeniePage() {
   const [preview, setPreview] = useState<OrderPreview | null>(null);
   const [highValueStep, setHighValueStep] = useState(false);
   const [activeTab, setActiveTab] = useState<'cart' | 'orders'>('cart');
+  const [exitingDishIds, setExitingDishIds] = useState<string[]>([]);
 
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -174,16 +177,20 @@ export default function GeniePage() {
 
   const updateQty = async (dishId: string, nextQty: number) => {
     if (!token) return;
+    if (nextQty <= 0) setExitingDishIds(ids => [...ids, dishId]);
     try {
       const updated = await apiFetch<CartView>(
         `/api/cart/items/${encodeURIComponent(dishId)}`,
         { method: 'PUT', body: JSON.stringify({ qty: nextQty }) },
         token,
       );
+      if (nextQty <= 0) await new Promise(resolve => window.setTimeout(resolve, 220));
       setCart(updated);
+      setExitingDishIds(ids => ids.filter(id => id !== dishId));
       setPreview(null);
       setHighValueStep(false);
     } catch (err: any) {
+      setExitingDishIds(ids => ids.filter(id => id !== dishId));
       setMessages(prev => [
         ...prev,
         { id: makeId(), role: 'assistant', text: `Could not update cart. ${err?.message ?? 'error'}` },
@@ -297,6 +304,7 @@ export default function GeniePage() {
                   <div className="trace-list" aria-label="Tool trace">
                     {msg.traces.map((tr, idx) => (
                       <div key={idx} className="trace-item">
+                        <CheckCircle aria-hidden="true" size={18} weight="fill" />
                         <span className="t-eyebrow" style={{ fontSize: 14 }}>
                           {tr.tool}
                         </span>
@@ -407,7 +415,7 @@ export default function GeniePage() {
 
                   <div>
                     {cart.items.map(item => (
-                      <div key={item.dishId} className="cart-line">
+                      <div key={item.dishId} className={`cart-line${exitingDishIds.includes(item.dishId) ? ' exiting' : ''}`}>
                         <div>
                           <div style={{ fontSize: 16 }}>{item.name}</div>
                           <div className="muted" style={{ fontSize: 14 }}>
@@ -439,7 +447,7 @@ export default function GeniePage() {
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                     <span className="t-eyebrow muted">TOTAL</span>
-                    <span className="t-short-copy">₹{cart.total}</span>
+                    <CountUp value={cart.total} />
                   </div>
 
                   {cart.warnings.includes('over_default_budget') && (
@@ -504,6 +512,7 @@ export default function GeniePage() {
               ) : (
                 orders.map(order => (
                   <div key={order.orderId} className="order-card">
+                    <div className="order-progress" data-status={order.status} aria-hidden="true"><span /></div>
                     <div className="t-eyebrow">{order.status.replaceAll('_', ' ')}</div>
                     <div className="t-short-copy">{order.restaurantName}</div>
                     <div className="muted" style={{ fontSize: 14 }}>

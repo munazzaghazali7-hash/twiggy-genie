@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { ArrowRight, NavHeader } from '@/components/NavHeader';
+import { RevealObserver, TypedDemo } from '@/components/GenieMotion';
 
 export default function LandingPage() {
   return (
     <main>
+      <RevealObserver />
       <NavHeader mode="overlay" />
 
       <section className="speed-stage" aria-label="Order with Genie">
@@ -45,7 +47,7 @@ export default function LandingPage() {
         </Link>
       </section>
 
-      <section className="rail chapter-pad">
+      <section className="rail chapter-pad" data-reveal>
         <div className="measure">
           <div className="t-eyebrow" style={{ marginBottom: 15 }}>
             TWIGGY GENIE
@@ -67,7 +69,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="rail" style={{ paddingBottom: 100 }}>
+      <section className="rail" style={{ paddingBottom: 100 }} data-reveal>
         <div className="proof-grid">
           <div>
             <div className="proof-figure">
@@ -98,7 +100,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="triptych" aria-label="Capabilities">
+      <section className="triptych" aria-label="Capabilities" data-reveal>
         <div className="triptych-panel ash">
           <div className="t-eyebrow">GUARDRAILS</div>
           <div>
@@ -151,7 +153,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="rail chapter-pad">
+      <section className="rail chapter-pad" data-reveal>
         <div className="t-eyebrow" style={{ marginBottom: 15 }}>
           MULTI-TURN
         </div>
@@ -171,7 +173,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="black-stage">
+      <section className="black-stage" data-reveal>
         <div className="black-stage-inner">
           <div className="t-eyebrow" style={{ marginBottom: 15 }}>
             LIVE TRACE
@@ -197,7 +199,7 @@ export default function LandingPage() {
             <div style={{ padding: 36, display: 'flex', flexDirection: 'column', gap: 18 }}>
               <div className="t-eyebrow muted">CHAT</div>
               <div className="t-action" style={{ background: '#f5f5f5', padding: '12px 16px', borderRadius: 16, alignSelf: 'flex-end' }}>
-                Something spicy under ₹350, no peanuts
+                <TypedDemo />
               </div>
               <div style={{ borderLeft: '1px solid #cccccc', paddingLeft: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <span className="t-eyebrow" style={{ fontSize: 14 }}>
@@ -224,7 +226,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="closing-rail">
+      <section className="closing-rail" data-reveal>
         <Link href="/mcp" className="closing-tile gray">
           <span className="t-eyebrow">INTEGRATION</span>
           <div className="closing-tile-bottom">

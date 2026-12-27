@@ -8,6 +8,7 @@ import { seed } from '../src/seed.ts';
 import { createApiServer } from '../src/server.ts';
 import { searchFiltersForPrompt } from './searchFilters.ts';
 import { runLlmMode } from './llmMode.ts';
+import { loadOfficialIntents } from './officialIntents.ts';
 
 type Intent = {
   id: string;
@@ -67,14 +68,19 @@ function parseNum(text: string, re: RegExp): number | undefined {
 }
 
 async function main() {
-  const intents: Intent[] = JSON.parse(readFileSync(new URL('./intents.json', import.meta.url), 'utf8'));
   const args = process.argv.slice(2);
   const llmMode = args.includes('--llm');
   const reset = args.includes('--reset');
   const limitIndex = args.indexOf('--limit');
   const limit = limitIndex >= 0 ? Number(args[limitIndex + 1]) : Number.MAX_SAFE_INTEGER;
+  const intentIndex = args.indexOf('--intent');
+  const intentFilter = intentIndex >= 0
+    ? new Set(String(args[intentIndex + 1] ?? '').split(',').map(value => Number(value.trim())).filter(value => Number.isInteger(value)))
+    : null;
   if (limitIndex >= 0 && (!Number.isInteger(limit) || limit < 1)) throw new Error('--limit must be a positive integer');
-  if ((reset || limitIndex >= 0) && !llmMode) throw new Error('--reset and --limit require --llm');
+  if (intentIndex >= 0 && (!intentFilter || intentFilter.size === 0)) throw new Error('--intent requires comma-separated official intent ids');
+  if ((reset || limitIndex >= 0 || intentIndex >= 0) && !llmMode) throw new Error('--reset, --limit, and --intent require --llm');
+  const customIntents: Intent[] = JSON.parse(readFileSync(new URL('./intents.json', import.meta.url), 'utf8'));
 
   const pg = new PGlite();
   await seed(pg as any, s => pg.exec(s));
@@ -85,8 +91,14 @@ async function main() {
   const baseUrl = `http://127.0.0.1:${port}`;
 
   if (llmMode) {
+    const allOfficialIntents = loadOfficialIntents();
+    if (allOfficialIntents.length !== 40) throw new Error(`Expected 40 official intents, found ${allOfficialIntents.length}`);
+    const officialIntents = intentFilter
+      ? allOfficialIntents.filter(intent => intentFilter.has(intent.officialId))
+      : allOfficialIntents;
+    if (intentFilter && officialIntents.length === 0) throw new Error(`No official intents matched --intent ${[...intentFilter].join(',')}`);
     try {
-      await runLlmMode({ intents, backendUrl: baseUrl, limit, reset });
+      await runLlmMode({ intents: officialIntents, backendUrl: baseUrl, limit, reset });
     } finally {
       await new Promise<void>((resolve, reject) => server.close(err => (err ? reject(err) : resolve())));
       await pg.close();
@@ -94,6 +106,7 @@ async function main() {
     return;
   }
 
+  const intents = customIntents;
   const results: IntentResult[] = [];
 
   try {
@@ -360,7 +373,8 @@ async function main() {
   const p95LatencyMs = latencies[Math.min(latencies.length - 1, Math.floor(latencies.length * 0.95))];
 
   const summary = {
-    mode: 'mcp_direct_deterministic',
+    mode: 'server_test_deterministic',
+    label: 'Server test (deterministic /mcp tool calls, not an LLM agent eval)',
     intents: total,
     passed: passedCount,
     failed: total - passedCount,
@@ -374,10 +388,10 @@ async function main() {
     measuredAt: new Date().toISOString(),
   };
 
-  writeFileSync(new URL('./report.json', import.meta.url), JSON.stringify({ summary, results }, null, 2));
+  writeFileSync(new URL('./server-report.json', import.meta.url), JSON.stringify({ summary, results }, null, 2));
 
-  console.log(`\nTwiggy Genie Eval Report (${summary.intents} intents via /mcp)`);
-  console.log('==============================================');
+  console.log(`\nTwiggy Genie Server Test (deterministic; ${summary.intents} custom intents via /mcp, not an LLM agent eval)`);
+  console.log('===========================================================================================');
   console.log(`Mode:          ${summary.mode}`);
   console.log(`Success:       ${summary.passed}/${summary.intents} (${summary.successRate}%)`);
   console.log(`Violations:    ${summary.violations}`);

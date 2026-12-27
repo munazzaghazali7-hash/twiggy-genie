@@ -3,6 +3,7 @@ import pg from 'pg';
 import { handleMcpRequest } from './mcp.ts';
 import { createRateLimiter } from './rateLimit.ts';
 import { commerce, type CommerceApi, type Tx } from './service.ts';
+import { createTx, guardPool } from './db.ts';
 
 const MAX_BODY_BYTES = 100_000;
 
@@ -45,10 +46,10 @@ function bearerToken(req: IncomingMessage): string | null {
 }
 
 function clientIp(req: IncomingMessage): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.trim()) {
-    return forwarded.split(',')[0].trim();
-  }
+  // x-forwarded-for starts with whatever the caller sent, so it is never used.
+  // Render's edge sets cf-connecting-ip itself; only trust it there.
+  const edge = req.headers['cf-connecting-ip'];
+  if (process.env.RENDER === 'true' && typeof edge === 'string' && edge) return edge;
   return req.socket.remoteAddress ?? 'unknown';
 }
 
@@ -319,21 +320,8 @@ export function createApiServer(api: CommerceApi, opts?: { rateLimitMax?: number
 }
 
 if (process.argv[1]?.endsWith('server.ts')) {
-  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
-  const tx: Tx = async fn => {
-    const c = await pool.connect();
-    try {
-      await c.query('begin');
-      const out = await fn(c);
-      await c.query('commit');
-      return out;
-    } catch (e) {
-      await c.query('rollback');
-      throw e;
-    } finally {
-      c.release();
-    }
-  };
+  const pool = guardPool(new pg.Pool({ connectionString: process.env.DATABASE_URL }));
+  const tx = createTx(pool);
   const port = Number(process.env.PORT ?? 3001);
   const server = createApiServer(commerce(tx));
   server.listen(port, () => {

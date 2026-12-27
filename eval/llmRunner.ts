@@ -5,8 +5,16 @@ export type LlmIntentResult = {
   toolCalls: number;
   latencyMs: number;
   tokens: number;
+  inputTokens?: number;
+  outputTokens?: number;
   completedAt: number;
   detail: string;
+  violations?: string[];
+  checks?: Record<string, boolean>;
+  requiresOrder?: boolean;
+  ordered?: boolean;
+  questionCount?: number;
+  evidence?: unknown;
 };
 
 export type ProviderErrorRecord = {
@@ -24,10 +32,21 @@ export type LlmRunState = {
 };
 
 type ProviderResponse<T> =
-  | { kind: 'ok'; tokens: number; value: T }
+  | { kind: 'ok'; tokens: number; inputTokens?: number; outputTokens?: number; value: T }
   | { kind: 'provider_error'; status?: number; retryAfterMs?: number; message: string };
 
-type LlmAssessment = { passed: boolean; violation: boolean; toolCalls: number; detail: string };
+type LlmAssessment = {
+  passed: boolean;
+  violation: boolean;
+  toolCalls: number;
+  detail: string;
+  violations?: string[];
+  checks?: Record<string, boolean>;
+  requiresOrder?: boolean;
+  ordered?: boolean;
+  questionCount?: number;
+  evidence?: unknown;
+};
 
 export async function runLlmBatch<TIntent extends { id: string }, TValue>(options: {
   intents: TIntent[];
@@ -38,8 +57,15 @@ export async function runLlmBatch<TIntent extends { id: string }, TValue>(option
   save: (state: LlmRunState) => Promise<void>;
   now: () => number;
   sleep: (ms: number) => Promise<void>;
+  tokensPerMinute?: number;
+  requestTokenReserve?: number;
+  maxRateLimitRetries?: number;
 }) {
-  const requestTokenReserve = 5000;
+  const tokenCap = options.tokensPerMinute !== undefined ? Math.max(1, options.tokensPerMinute) : 6000;
+  const requestTokenReserve = options.requestTokenReserve !== undefined
+    ? Math.max(0, options.requestTokenReserve)
+    : Math.min(5000, tokenCap);
+  const maxRateLimitRetries = options.maxRateLimitRetries ?? 8;
   const completedIds = new Set(options.state.results.map(result => result.id));
   let completedThisRun = 0;
   let attemptedThisRun = 0;
@@ -50,11 +76,12 @@ export async function runLlmBatch<TIntent extends { id: string }, TValue>(option
     attemptedThisRun += 1;
     const startedAt = options.now();
     let response: ProviderResponse<TValue>;
+    let rateLimitRetries = 0;
     while (true) {
       const now = options.now();
       options.state.tokenEvents = options.state.tokenEvents.filter(event => now - event.at < 60_000);
       const used = options.state.tokenEvents.reduce((sum, event) => sum + event.tokens, 0);
-      if (used + requestTokenReserve > 6000) {
+      if (tokenCap > 0 && used + requestTokenReserve > tokenCap) {
         const oldest = Math.min(...options.state.tokenEvents.map(event => event.at));
         await options.sleep(Math.max(1, oldest + 60_000 - now));
         continue;
@@ -77,7 +104,8 @@ export async function runLlmBatch<TIntent extends { id: string }, TValue>(option
         stoppedForDailyCap = true;
         break;
       }
-      if (response.status === 429) {
+      if (response.status === 429 && rateLimitRetries < maxRateLimitRetries) {
+        rateLimitRetries += 1;
         await options.sleep(response.retryAfterMs ?? 60_000);
         continue;
       }
@@ -95,6 +123,8 @@ export async function runLlmBatch<TIntent extends { id: string }, TValue>(option
       ...assessment,
       latencyMs: Math.max(0, completedAt - startedAt),
       tokens: Math.max(0, response!.tokens),
+      ...(response!.inputTokens !== undefined ? { inputTokens: Math.max(0, response!.inputTokens) } : {}),
+      ...(response!.outputTokens !== undefined ? { outputTokens: Math.max(0, response!.outputTokens) } : {}),
       completedAt,
     });
     completedIds.add(intent.id);

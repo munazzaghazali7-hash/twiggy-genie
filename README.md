@@ -171,3 +171,54 @@ Measured via `npm run eval` (`eval/report.json`):
 On the Genie page, tap the mic, speak, check the text and tap **Send**. Voice never sends or confirms anything by itself. Replies to voice messages are read aloud; the speaker button mutes them.
 
 It uses the browser's Web Speech API (`en-IN`), so support varies by browser and the browser may send audio to its own speech service. Typing always works. The mic needs HTTPS or localhost.
+
+## Deployment (Render and Neon)
+
+Live web app: not added yet. Live MCP URL: not added yet.
+
+`render.yaml` describes both services (Render: **New → Blueprint**). If you created the services by hand, keep them and copy these settings instead. Change `region` to match your database.
+
+1. Seed Neon once from your computer: `DATABASE_URL='<neon string>' npm run seed`.
+2. API service: set `DATABASE_URL`.
+3. Web service: set `BACKEND_URL` and `NEXT_PUBLIC_API_URL` to the API URL. Changing `NEXT_PUBLIC_API_URL` needs a rebuild.
+4. API service: set `CORS_ORIGIN` to the web URL (no trailing slash) and redeploy.
+
+| Variable | Service | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | API | Neon connection string (secret) |
+| `CORS_ORIGIN` | API | Web app URL |
+| `ENFORCE_HOURS` | API | `1` also enforces opening hours in IST |
+| `SIM_SPEED` | API | Speeds up the order simulator |
+| `BACKEND_URL` | Web | API URL used by the Genie server route |
+| `NEXT_PUBLIC_API_URL` | Web | API URL used by the browser |
+| `OPENAI_API_KEY` | Web | Optional LLM mode (secret) |
+| `OPENAI_BASE_URL`, `OPENAI_MODEL` | Web | Optional provider and model |
+
+Free Render services sleep after 15 minutes without traffic and take about a minute to wake.
+
+### Claude Desktop
+
+Claude Desktop's config file starts local commands, so use the `mcp-remote` bridge (not tested for this project):
+
+```json
+{
+  "mcpServers": {
+    "twiggy-genie": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://YOUR-API.onrender.com/mcp", "--header", "Authorization:${AUTH_HEADER}"],
+      "env": { "AUTH_HEADER": "Bearer <YOUR_TOKEN>" }
+    }
+  }
+}
+```
+
+## One failure and the fix
+
+`npm run eval` crashed with `RuntimeError: table index is out of bounds` while loading the full dataset into PGlite 0.2.15 on Node 22. This was a test-database fault, not an agent failure. Upgrading PGlite to 0.6.4 fixed it.
+
+## Known limits
+
+- The published eval numbers come from a deterministic MCP script, not an LLM agent.
+- An outside MCP client can set `confirmHighValue` itself; only Genie enforces the second turn.
+- Delivery ETA uses the city centre, not the typed address.
+- The rate limit is held in memory, so it resets on restart.

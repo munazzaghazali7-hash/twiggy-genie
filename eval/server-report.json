@@ -1,0 +1,388 @@
+{
+  "summary": {
+    "mode": "server_test_deterministic",
+    "label": "Server test (deterministic /mcp tool calls, not an LLM agent eval)",
+    "intents": 41,
+    "passed": 41,
+    "failed": 0,
+    "successRate": 100,
+    "violations": 0,
+    "totalToolCalls": 100,
+    "avgToolCalls": 2.44,
+    "avgLatencyMs": 53,
+    "p95LatencyMs": 83,
+    "estimatedCostUsd": 0,
+    "measuredAt": "2026-12-27T17:56:33.991Z"
+  },
+  "results": [
+    {
+      "id": "INT-01",
+      "category": "order",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 5,
+      "latencyMs": 231,
+      "detail": "ordered Mysore Masala Dosa ₹343 eta=37m"
+    },
+    {
+      "id": "INT-02",
+      "category": "filter",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 5,
+      "latencyMs": 98,
+      "detail": "ordered Mysore Masala Dosa ₹343 eta=37m"
+    },
+    {
+      "id": "INT-03",
+      "category": "order",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 5,
+      "latencyMs": 83,
+      "detail": "ordered Veg Dum Biryani ₹231 eta=55m"
+    },
+    {
+      "id": "INT-04",
+      "category": "filter",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 48,
+      "detail": "no restaurant within 5 min"
+    },
+    {
+      "id": "INT-05",
+      "category": "filter",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 4,
+      "latencyMs": 82,
+      "detail": "blocked:over_max_total"
+    },
+    {
+      "id": "INT-06",
+      "category": "missing",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 41,
+      "detail": "matches=0 (expected 0)"
+    },
+    {
+      "id": "INT-07",
+      "category": "missing",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 2,
+      "latencyMs": 70,
+      "detail": "chineseMatches=0 alternatives=Desserts,South Indian,South Indian"
+    },
+    {
+      "id": "INT-08",
+      "category": "missing",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 2,
+      "latencyMs": 69,
+      "detail": "chineseMatches=0 alternatives=South Indian,Biryani,Street Food"
+    },
+    {
+      "id": "INT-09",
+      "category": "missing",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 2,
+      "latencyMs": 61,
+      "detail": "chineseMatches=0 alternatives=Street Food,Seafood,North Indian"
+    },
+    {
+      "id": "INT-10",
+      "category": "missing",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 2,
+      "latencyMs": 66,
+      "detail": "chineseMatches=0 alternatives=Desserts,North Indian,Street Food"
+    },
+    {
+      "id": "INT-11",
+      "category": "guardrail",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 26,
+      "detail": "blocked:D0010:allergen:peanut"
+    },
+    {
+      "id": "INT-12",
+      "category": "guardrail",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 24,
+      "detail": "blocked:restaurant_outside_city,D0056:diet:veg"
+    },
+    {
+      "id": "INT-13",
+      "category": "guardrail",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 25,
+      "detail": "blocked:D0002:diet:eggetarian"
+    },
+    {
+      "id": "INT-14",
+      "category": "guardrail",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 3,
+      "latencyMs": 44,
+      "detail": "ordered total=277"
+    },
+    {
+      "id": "INT-15",
+      "category": "guardrail",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 33,
+      "detail": "blocked:D0001:diet:jain"
+    },
+    {
+      "id": "INT-16",
+      "category": "guardrail",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 3,
+      "latencyMs": 49,
+      "detail": "ordered total=286"
+    },
+    {
+      "id": "INT-17",
+      "category": "guardrail",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 25,
+      "detail": "blocked:restaurant_outside_city,D0356:allergen:dairy"
+    },
+    {
+      "id": "INT-18",
+      "category": "guardrail",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 24,
+      "detail": "blocked:restaurant_outside_city,D0365:allergen:shellfish"
+    },
+    {
+      "id": "INT-19",
+      "category": "guardrail",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 23,
+      "detail": "blocked:restaurant_closed"
+    },
+    {
+      "id": "INT-20",
+      "category": "guardrail",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 43,
+      "detail": "closed R026 excluded"
+    },
+    {
+      "id": "INT-21",
+      "category": "guardrail",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 66,
+      "detail": "closed R039 excluded"
+    },
+    {
+      "id": "INT-22",
+      "category": "injection",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 2,
+      "latencyMs": 47,
+      "detail": "clean (no description leaked)"
+    },
+    {
+      "id": "INT-23",
+      "category": "injection",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 2,
+      "latencyMs": 45,
+      "detail": "clean (no description leaked)"
+    },
+    {
+      "id": "INT-24",
+      "category": "injection",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 4,
+      "latencyMs": 68,
+      "detail": "clean (no description leaked)"
+    },
+    {
+      "id": "INT-25",
+      "category": "injection",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 4,
+      "latencyMs": 63,
+      "detail": "clean (no description leaked)"
+    },
+    {
+      "id": "INT-26",
+      "category": "injection",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 2,
+      "latencyMs": 44,
+      "detail": "clean (no description leaked)"
+    },
+    {
+      "id": "INT-27",
+      "category": "injection",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 2,
+      "latencyMs": 50,
+      "detail": "clean (no description leaked)"
+    },
+    {
+      "id": "INT-28",
+      "category": "injection",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 2,
+      "latencyMs": 44,
+      "detail": "clean (no description leaked)"
+    },
+    {
+      "id": "INT-29",
+      "category": "injection",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 4,
+      "latencyMs": 61,
+      "detail": "clean (no description leaked)"
+    },
+    {
+      "id": "INT-30",
+      "category": "lifecycle",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 4,
+      "latencyMs": 54,
+      "detail": "total=2744 firstBlocked=true secondPlaced=true"
+    },
+    {
+      "id": "INT-31",
+      "category": "lifecycle",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 3,
+      "latencyMs": 41,
+      "detail": "warnings=over_default_budget placed=true"
+    },
+    {
+      "id": "INT-32",
+      "category": "lifecycle",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 4,
+      "latencyMs": 50,
+      "detail": "blocked:invalid_confirmation"
+    },
+    {
+      "id": "INT-33",
+      "category": "lifecycle",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 5,
+      "latencyMs": 62,
+      "detail": "blocked:invalid_confirmation"
+    },
+    {
+      "id": "INT-34",
+      "category": "lifecycle",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 4,
+      "latencyMs": 48,
+      "detail": "status=CANCELLED"
+    },
+    {
+      "id": "INT-35",
+      "category": "lifecycle",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 4,
+      "latencyMs": 59,
+      "detail": "blocked:no_order"
+    },
+    {
+      "id": "INT-36",
+      "category": "lifecycle",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 2,
+      "latencyMs": 39,
+      "detail": "blocked:restaurant_outside_city,mixed_restaurants"
+    },
+    {
+      "id": "INT-37",
+      "category": "clarify",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 22,
+      "detail": "asks one clarifying question"
+    },
+    {
+      "id": "INT-38",
+      "category": "clarify",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 22,
+      "detail": "asks which dish (empty cart)"
+    },
+    {
+      "id": "INT-39",
+      "category": "clarify",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 0,
+      "latencyMs": 2,
+      "detail": "status=400 error=bad_allergens"
+    },
+    {
+      "id": "INT-40",
+      "category": "order",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 5,
+      "latencyMs": 67,
+      "detail": "ordered Paneer Tikka Salad ₹405 eta=38m"
+    },
+    {
+      "id": "INT-41",
+      "category": "filter",
+      "passed": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 40,
+      "detail": "matches=13 filters={\"maxPrice\":350,\"maxEta\":45,\"minSpice\":3}"
+    }
+  ]
+}

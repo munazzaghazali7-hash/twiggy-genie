@@ -141,3 +141,40 @@ test('MCP client completes full order flow, edits, high-value gate, and injectio
     await close();
   }
 });
+
+test('MCP restrictions persist and outside-city restaurants are rejected', async () => {
+  const { api, baseUrl, close } = await setup();
+  try {
+    const { token } = await api.createEvalUser({ diet: 'nonveg', allergens: [], city: 'Bengaluru', budget: 500 });
+    const mcp = await connectMcp(baseUrl, token);
+    try {
+      const outside = await mcp.call('get_menu', { restaurantId: 'R002' });
+      assert.equal(outside.isError, true);
+      assert.equal(outside.data.error, 'restaurant_outside_city');
+
+      const menu = await mcp.call('get_menu', { restaurantId: 'R001', diet: 'jain', excludeAllergens: ['peanut'] });
+      assert.equal(menu.isError, false);
+      assert.equal(menu.data.some((dish: any) => dish.id === 'D0001'), false);
+      const added = await mcp.call('add_to_cart', { dishId: 'D0005' });
+      assert.equal(added.isError, false);
+      const blockedDiet = await mcp.call('add_to_cart', { dishId: 'D0001' });
+      assert.equal(blockedDiet.isError, true);
+      assert.match(blockedDiet.data.error, /diet:jain/);
+      const blockedAllergen = await mcp.call('add_to_cart', { dishId: 'D0010' });
+      assert.equal(blockedAllergen.isError, true);
+      assert.match(blockedAllergen.data.error, /allergen:peanut/);
+
+      const preview = await mcp.call('preview_order', {});
+      assert.equal(preview.isError, false);
+      const placed = await mcp.call('place_order', { confirmationId: preview.data.confirmationId });
+      assert.equal(placed.isError, false);
+      const unknown = await mcp.call('search_restaurants', { excludeAllergens: ['sesame'] });
+      assert.equal(unknown.isError, true);
+      assert.equal(unknown.data.error, 'bad_allergens');
+    } finally {
+      await mcp.close();
+    }
+  } finally {
+    await close();
+  }
+});

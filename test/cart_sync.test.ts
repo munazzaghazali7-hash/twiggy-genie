@@ -29,7 +29,7 @@ test('confirmation-only messages are blocked from changing the cart while explic
 
 test('Use new cart previews the live cart without restoring old quantity', async () => {
   const calls: Array<[string, Record<string, unknown>]> = [];
-  const outcome = await resolveCartChoice('use_new', { dishId: 'D1', oldQty: 2, newQty: 1 }, cart(1), async (name, args) => {
+  const outcome = await resolveCartChoice('use_new', { dishId: 'D1', name: 'Noodles', oldQty: 2, newQty: 1 }, cart(1), async (name, args) => {
     calls.push([name, args]);
     return { isError: false, data: { items: cart(1).items, total: 120, confirmationId: 'C1', expiresAt: 'later', address: 'Home', errors: [], warnings: [], highValue: false } };
   });
@@ -39,7 +39,7 @@ test('Use new cart previews the live cart without restoring old quantity', async
 
 test('Keep old quantity updates through MCP and previews the resulting cart', async () => {
   const calls: Array<[string, Record<string, unknown>]> = [];
-  const outcome = await resolveCartChoice('keep_old', { dishId: 'D1', oldQty: 2, newQty: 1 }, cart(1), async (name, args) => {
+  const outcome = await resolveCartChoice('keep_old', { dishId: 'D1', name: 'Noodles', oldQty: 2, newQty: 1 }, cart(1), async (name, args) => {
     calls.push([name, args]);
     if (name === 'update_cart_item') return { isError: false, data: cart(2) };
     return { isError: false, data: { items: cart(2).items, total: 240, confirmationId: 'C2', expiresAt: 'later', address: 'Home', errors: [], warnings: [], highValue: false } };

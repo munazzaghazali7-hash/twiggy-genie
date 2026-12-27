@@ -27,6 +27,8 @@ export type SearchFilters = {
   maxSpice?: number;
   sortBy?: 'rating' | 'eta' | 'price';
   limit?: number;
+  excludeAllergens?: string[];
+  diet?: string;
 };
 
 export type MenuFilters = {
@@ -36,12 +38,18 @@ export type MenuFilters = {
   maxSpice?: number;
   maxPrice?: number;
   maxEta?: number;
+  excludeAllergens?: string[];
+  diet?: string;
 };
 
 export type PreviewOptions = {
   maxTotal?: number;
   maxEta?: number;
+  excludeAllergens?: string[];
+  diet?: string;
 };
+export type SpokenRestrictions = { excludeAllergens?: string[]; diet?: string };
+type NormalizedRestrictions = { excludeAllergens?: string[]; diet?: Diet };
 
 const RESTAURANT_COLS = 'id, name, city, cuisine, lat, lng, rating, open_hours, is_open, price_band';
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -49,6 +57,13 @@ const fail = (code: string): never => {
   throw new Error(code);
 };
 const clock = () => ({ now: new Date(), enforceHours: process.env.ENFORCE_HOURS === '1' });
+const DIET_STRENGTH: Record<Diet, number> = { jain: 0, veg: 1, eggetarian: 2, nonveg: 3 };
+
+function stricterDiet(a: Diet | undefined, b: Diet | undefined): Diet | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  return DIET_STRENGTH[a] <= DIET_STRENGTH[b] ? a : b;
+}
 
 function validateAllergens(input: unknown): string[] {
   if (!Array.isArray(input) || !input.every(a => typeof a === 'string' && (ALLERGENS as readonly string[]).includes(a))) {
@@ -62,6 +77,15 @@ function validateDiet(input: unknown): Diet {
     fail('bad_diet');
   }
   return input as Diet;
+}
+
+function validateRestrictions(input?: SpokenRestrictions): NormalizedRestrictions {
+  if (input === undefined) return {};
+  if (!input || typeof input !== 'object' || Array.isArray(input)) fail('bad_restrictions');
+  return {
+    ...(input.diet !== undefined ? { diet: validateDiet(input.diet) } : {}),
+    ...(input.excludeAllergens !== undefined ? { excludeAllergens: validateAllergens(input.excludeAllergens) } : {}),
+  };
 }
 
 function validateBudget(input: unknown): number | null {
@@ -101,9 +125,18 @@ function publicUser(u: any) {
 }
 
 export function commerce(tx: Tx) {
+  const ensureRestrictionsTable = (db: Db) => db.query(`
+      create table if not exists cart_restrictions(
+        user_id uuid primary key references users on delete cascade,
+        diet text check(diet is null or diet in('veg','jain','eggetarian','nonveg')),
+        exclude_allergens text[] not null default '{}'
+      )
+    `).then(() => undefined);
+
   // Locking the user row serialises that user's cart and order changes.
   const as = <T>(uid: string, fn: (db: Db, p: Profile & { city: string; email: string | null }) => Promise<T>) =>
     tx(async db => {
+      await ensureRestrictionsTable(db);
       const u =
         (
           await db.query(
@@ -146,7 +179,30 @@ export function commerce(tx: Tx) {
       )
     ).rows.map(({ qty, ...dish }) => ({ dish, qty }));
 
-  async function cart(db: Db, uid: string, p: Profile, opts: PreviewOptions = {}) {
+  const restrictionContext = async (db: Db, uid: string, p: Profile, raw?: SpokenRestrictions) => {
+    const incoming = validateRestrictions(raw);
+    const saved = (await db.query('select diet, exclude_allergens from cart_restrictions where user_id=$1', [uid])).rows[0];
+    const stored: NormalizedRestrictions = {
+      ...(stricterDiet(saved?.diet as Diet | undefined, incoming.diet) ? { diet: stricterDiet(saved?.diet as Diet | undefined, incoming.diet) } : {}),
+      excludeAllergens: [...new Set([...(saved?.exclude_allergens ?? []), ...(incoming.excludeAllergens ?? [])])].sort(),
+    };
+    if (incoming.diet !== undefined || incoming.excludeAllergens !== undefined) {
+      await db.query(
+        `insert into cart_restrictions(user_id, diet, exclude_allergens) values($1, $2, $3)
+         on conflict(user_id) do update set diet=$2, exclude_allergens=$3`,
+        [uid, stored.diet ?? null, stored.excludeAllergens],
+      );
+    }
+    const effective: Profile = {
+      ...p,
+      diet: stricterDiet(p.diet, stored.diet) ?? p.diet,
+      allergens: [...new Set([...p.allergens, ...(stored.excludeAllergens ?? [])])].sort(),
+    };
+    return { stored, effective };
+  };
+
+  async function cart(db: Db, uid: string, p: Profile, opts: PreviewOptions = {}, incoming?: SpokenRestrictions) {
+    const { stored, effective } = await restrictionContext(db, uid, p, incoming);
     const ls = await lines(db, uid);
     if (!ls.length) {
       return {
@@ -159,16 +215,18 @@ export function commerce(tx: Tx) {
         restaurantId: undefined as string | undefined,
         restaurantName: undefined as string | undefined,
         etaMinutes: undefined as number | undefined,
+        restrictions: stored,
       };
     }
     const r = await restaurant(db, ls[0].dish.restaurant_id);
-    const eta = etaMinutes(p, r, ls);
+    const eta = etaMinutes(effective, r, ls);
     return {
       restaurantId: r.id as string,
       restaurantName: r.name as string,
       etaMinutes: eta,
-      ...checkCart(p, r, ls, { ...clock(), maxTotal: opts.maxTotal, maxEta: opts.maxEta }),
+      ...checkCart(effective, r, ls, { ...clock(), maxTotal: opts.maxTotal, maxEta: opts.maxEta }),
       lines: ls,
+      restrictions: stored,
       items: ls.map(l => ({
         dishId: l.dish.id,
         name: (l.dish as any).name as string,
@@ -178,7 +236,12 @@ export function commerce(tx: Tx) {
     };
   }
 
-  const view = ({ lines: _, ...c }: Awaited<ReturnType<typeof cart>>) => c;
+  const view = ({ lines: _, restrictions: __, ...c }: Awaited<ReturnType<typeof cart>>) => c;
+  const cartFingerprint = (p: Profile, c: Awaited<ReturnType<typeof cart>>) => fingerprint({
+    ...p,
+    diet: stricterDiet(p.diet, c.restrictions.diet) ?? p.diet,
+    allergens: [...new Set([...p.allergens, ...(c.restrictions.excludeAllergens ?? [])])].sort(),
+  }, c.lines, c.restrictions);
 
   // Simulator: status comes from elapsed time, so it survives restarts.
   async function status(db: Db, uid: string, orderId: string) {
@@ -355,6 +418,7 @@ export function commerce(tx: Tx) {
     // Only allowed dishes count, and descriptions are never selected or searched.
     searchRestaurants: (uid: string, f: SearchFilters = {}) =>
       as(uid, async (db, p) => {
+        const { effective } = await restrictionContext(db, uid, p, f);
         const nowClock = clock();
         const rs = (
           await db.query(`select ${RESTAURANT_COLS} from restaurants where city=$1 order by rating desc, id`, [p.city])
@@ -381,7 +445,7 @@ export function commerce(tx: Tx) {
             const nameMatch = !q || r.name.toLowerCase().includes(q) || r.cuisine.toLowerCase().includes(q);
             const allowedDishes = ds.filter(d => {
               if (d.restaurant_id !== r.id) return false;
-              if (dishViolations(p, d).length) return false;
+              if (dishViolations(effective, d).length) return false;
               if (f.vegOnly && d.veg_type !== 'veg') return false;
               if (f.maxPrice !== undefined && d.price > f.maxPrice) return false;
               if (f.minSpice !== undefined && (d.spice_level ?? 0) < f.minSpice) return false;
@@ -390,7 +454,7 @@ export function commerce(tx: Tx) {
               return true;
             });
             const withinEta = allowedDishes
-              .map(d => ({ dish: d, eta: etaMinutes(p, r, [{ dish: d, qty: 1 }]) }))
+              .map(d => ({ dish: d, eta: etaMinutes(effective, r, [{ dish: d, qty: 1 }]) }))
               .filter(x => x.eta <= (f.maxEta ?? Infinity));
             if (!withinEta.length) return [];
             return [
@@ -434,10 +498,12 @@ export function commerce(tx: Tx) {
     getMenu: (uid: string, rid: string, f: MenuFilters = {}) =>
       as(uid, async (db, p) => {
         const r = await restaurant(db, rid);
+        if (r.city.toLowerCase() !== p.city.toLowerCase()) fail('restaurant_outside_city');
+        const { effective } = await restrictionContext(db, uid, p, f);
         const ds = (await db.query('select * from dishes where restaurant_id=$1 order by id', [rid])).rows;
         const q = normalizeText(f.query);
         return ds
-          .filter(d => !dishViolations(p, d).length)
+          .filter(d => !dishViolations(effective, d).length)
           .filter(d => !f.vegOnly || d.veg_type === 'veg')
           .filter(d => f.minSpice === undefined || (d.spice_level ?? 0) >= f.minSpice)
           .filter(d => f.maxSpice === undefined || (d.spice_level ?? 0) <= f.maxSpice)
@@ -453,14 +519,15 @@ export function commerce(tx: Tx) {
             allergens: d.allergens as string[],
             prepMinutes: d.prep_minutes as number,
             rating: Number(d.rating),
-            etaMinutes: etaMinutes(p, r, [{ dish: d, qty: 1 }]),
+            etaMinutes: etaMinutes(effective, r, [{ dish: d, qty: 1 }]),
           }))
           .filter(d => f.maxEta === undefined || d.etaMinutes <= f.maxEta);
       }),
 
     /** Adds qty to existing cart quantity (or inserts new line). */
-    addToCart: (uid: string, dishId: string, qty = 1) =>
+    addToCart: (uid: string, dishId: string, qty = 1, restrictions?: SpokenRestrictions) =>
       as(uid, async (db, p) => {
+        const { effective } = await restrictionContext(db, uid, p, restrictions);
         validateQty(qty, false);
         const d = (await db.query('select * from dishes where id=$1', [dishId])).rows[0] ?? fail('no_dish');
         const currentLines = await lines(db, uid);
@@ -468,7 +535,7 @@ export function commerce(tx: Tx) {
         const nextQty = (existing?.qty ?? 0) + qty;
         validateQty(nextQty, false);
         const rest = currentLines.filter(l => l.dish.id !== dishId);
-        const check = checkCart(p, await restaurant(db, d.restaurant_id), [...rest, { dish: d, qty: nextQty }], clock());
+        const check = checkCart(effective, await restaurant(db, d.restaurant_id), [...rest, { dish: d, qty: nextQty }], clock());
         if (check.errors.length) fail(check.errors.join(','));
         await db.query(
           'insert into cart_items(user_id, dish_id, qty) values($1, $2, $3) on conflict(user_id, dish_id) do update set qty=$3',
@@ -483,10 +550,12 @@ export function commerce(tx: Tx) {
         validateQty(qty, true);
         if (qty === 0) {
           await db.query('delete from cart_items where user_id=$1 and dish_id=$2', [uid, dishId]);
+          if ((await lines(db, uid)).length === 0) await db.query('delete from cart_restrictions where user_id=$1', [uid]);
         } else {
           const d = (await db.query('select * from dishes where id=$1', [dishId])).rows[0] ?? fail('no_dish');
           const rest = (await lines(db, uid)).filter(l => l.dish.id !== dishId);
-          const check = checkCart(p, await restaurant(db, d.restaurant_id), [...rest, { dish: d, qty }], clock());
+          const { effective } = await restrictionContext(db, uid, p);
+          const check = checkCart(effective, await restaurant(db, d.restaurant_id), [...rest, { dish: d, qty }], clock());
           if (check.errors.length) fail(check.errors.join(','));
           await db.query(
             'insert into cart_items(user_id, dish_id, qty) values($1, $2, $3) on conflict(user_id, dish_id) do update set qty=$3',
@@ -499,6 +568,7 @@ export function commerce(tx: Tx) {
     clearCart: (uid: string) =>
       as(uid, async (db, p) => {
         await db.query('delete from cart_items where user_id=$1', [uid]);
+        await db.query('delete from cart_restrictions where user_id=$1', [uid]);
         return view(await cart(db, uid, p));
       }),
 
@@ -514,14 +584,14 @@ export function commerce(tx: Tx) {
         if (opts.maxEta !== undefined && (typeof opts.maxEta !== 'number' || opts.maxEta <= 0)) {
           fail('bad_max_eta');
         }
-        const c = await cart(db, uid, p, opts);
+        const c = await cart(db, uid, p, opts, opts);
         if (c.errors.length) fail(c.errors.join(','));
         const row = (
           await db.query(
             `insert into confirmations(user_id, fingerprint, expires_at)
              values($1, $2, now() + interval '5 minutes')
              returning id, expires_at`,
-            [uid, fingerprint(p, c.lines)],
+            [uid, cartFingerprint(p, c)],
           )
         ).rows[0];
         return {
@@ -542,7 +612,7 @@ export function commerce(tx: Tx) {
           `update confirmations set used_at=now()
            where id::text=$1 and user_id=$2 and fingerprint=$3 and used_at is null and expires_at>now()
            returning id`,
-          [confirmationId, uid, fingerprint(p, c.lines)],
+          [confirmationId, uid, cartFingerprint(p, c)],
         );
         if (!used.rows.length) fail('invalid_confirmation');
         const o = (
@@ -562,6 +632,7 @@ export function commerce(tx: Tx) {
           )
         ).rows[0];
         await db.query('delete from cart_items where user_id=$1', [uid]);
+        await db.query('delete from cart_restrictions where user_id=$1', [uid]);
         return {
           orderId: o.id as string,
           restaurantId: c.restaurantId,

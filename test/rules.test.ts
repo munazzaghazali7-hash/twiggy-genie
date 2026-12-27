@@ -41,3 +41,15 @@ test('closed and overnight hours', () => {
 
 test('cart change invalidates confirmation', () =>
   assert.notEqual(fingerprint(p, [{ dish: d, qty: 1 }]), fingerprint(p, [{ dish: d, qty: 2 }])));
+
+test('cart check rejects a restaurant outside the profile city', () => {
+  assert.ok(checkCart({ ...p, city: 'Bengaluru' }, { ...r, city: 'Mumbai' }, [{ dish: d, qty: 1 }], o).errors.includes('restaurant_outside_city'));
+});
+
+test('spoken diet and allergens change the confirmation fingerprint', () => {
+  const lines = [{ dish: d, qty: 1 }];
+  assert.notEqual(
+    fingerprint(p, lines, { diet: 'jain', excludeAllergens: ['peanut'] }),
+    fingerprint(p, lines, { diet: 'veg', excludeAllergens: [] }),
+  );
+});

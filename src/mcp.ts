@@ -14,7 +14,11 @@ const SAFE_ERROR_CODES = new Set([
   'high_value_needs_confirmation',
   'invalid_confirmation',
   'no_restaurant',
+  'restaurant_outside_city',
   'no_dish',
+  'bad_restrictions',
+  'bad_allergens',
+  'bad_diet',
   'no_order',
   'cannot_cancel',
   'bad_max_total',
@@ -63,6 +67,8 @@ export function createMcpServerForUser(api: CommerceApi, userId: string): McpSer
         maxSpice: z.number().int().min(1).max(5).optional().describe('Maximum spice level (1-5)'),
         sortBy: z.enum(['rating', 'eta', 'price']).optional().describe('Sort results by rating, eta, or price'),
         limit: z.number().int().min(1).max(50).optional().describe('Max number of restaurants to return'),
+        excludeAllergens: z.array(z.string().min(1).max(60)).max(20).optional().describe('Additional allergens to exclude; restrictions can only become stricter'),
+        diet: z.enum(['veg', 'jain', 'eggetarian', 'nonveg']).optional().describe('Additional diet restriction; cannot loosen the account profile'),
       },
       annotations: { readOnlyHint: true },
     },
@@ -89,6 +95,8 @@ export function createMcpServerForUser(api: CommerceApi, userId: string): McpSer
         maxSpice: z.number().int().min(1).max(5).optional().describe('Maximum spice level (1-5)'),
         maxPrice: z.number().int().positive().max(100000).optional().describe('Maximum dish price in INR'),
         maxEta: z.number().int().positive().max(240).optional().describe('Maximum delivery ETA in minutes'),
+        excludeAllergens: z.array(z.string().min(1).max(60)).max(20).optional().describe('Additional allergens to exclude; restrictions can only become stricter'),
+        diet: z.enum(['veg', 'jain', 'eggetarian', 'nonveg']).optional().describe('Additional diet restriction; cannot loosen the account profile'),
       },
       annotations: { readOnlyHint: true },
     },
@@ -110,11 +118,13 @@ export function createMcpServerForUser(api: CommerceApi, userId: string): McpSer
       inputSchema: {
         dishId: z.string().min(1).max(32).describe('Dish ID, e.g. D0001'),
         qty: z.number().int().min(1).max(50).default(1).describe('Quantity to add (1-50)'),
+        excludeAllergens: z.array(z.string().min(1).max(60)).max(20).optional().describe('Additional allergens to exclude; restrictions can only become stricter'),
+        diet: z.enum(['veg', 'jain', 'eggetarian', 'nonveg']).optional().describe('Additional diet restriction; cannot loosen the account profile'),
       },
     },
-    async ({ dishId, qty }) => {
+    async ({ dishId, qty, excludeAllergens, diet }) => {
       try {
-        return toolResult(await api.addToCart(userId, dishId, qty));
+        return toolResult(await api.addToCart(userId, dishId, qty, { excludeAllergens, diet }));
       } catch (err) {
         return toolError(err);
       }
@@ -167,11 +177,13 @@ export function createMcpServerForUser(api: CommerceApi, userId: string): McpSer
       inputSchema: {
         maxTotal: z.number().int().positive().max(1_000_000).optional().describe('Hard spoken budget limit in INR'),
         maxEta: z.number().int().positive().max(240).optional().describe('Hard spoken delivery-time limit in minutes'),
+        excludeAllergens: z.array(z.string().min(1).max(60)).max(20).optional().describe('Additional allergens to exclude; restrictions can only become stricter'),
+        diet: z.enum(['veg', 'jain', 'eggetarian', 'nonveg']).optional().describe('Additional diet restriction; cannot loosen the account profile'),
       },
     },
-    async ({ maxTotal, maxEta }) => {
+    async ({ maxTotal, maxEta, excludeAllergens, diet }) => {
       try {
-        return toolResult(await api.previewOrder(userId, { maxTotal, maxEta }));
+        return toolResult(await api.previewOrder(userId, { maxTotal, maxEta, excludeAllergens, diet }));
       } catch (err) {
         return toolError(err);
       }

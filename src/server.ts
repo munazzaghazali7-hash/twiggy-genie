@@ -77,6 +77,7 @@ function mapErrorStatus(err: any): { status: number; error: string } {
     msg.startsWith('bad_') ||
     msg === 'empty_cart' ||
     msg === 'restaurant_closed' ||
+    msg === 'restaurant_outside_city' ||
     msg === 'mixed_restaurants' ||
     msg === 'over_max_total' ||
     msg === 'over_max_eta' ||
@@ -187,6 +188,10 @@ export function createRequestHandler(api: CommerceApi, opts?: { rateLimitMax?: n
           maxEta,
           minSpice,
           maxSpice,
+          diet: url.searchParams.get('diet') ?? undefined,
+          excludeAllergens: url.searchParams.getAll('excludeAllergens').length
+            ? url.searchParams.getAll('excludeAllergens')
+            : undefined,
           sortBy,
           limit,
         });
@@ -211,6 +216,10 @@ export function createRequestHandler(api: CommerceApi, opts?: { rateLimitMax?: n
           maxSpice,
           maxPrice,
           maxEta,
+          diet: url.searchParams.get('diet') ?? undefined,
+          excludeAllergens: url.searchParams.getAll('excludeAllergens').length
+            ? url.searchParams.getAll('excludeAllergens')
+            : undefined,
         });
         return sendJson(res, 200, dishes);
       }
@@ -231,7 +240,10 @@ export function createRequestHandler(api: CommerceApi, opts?: { rateLimitMax?: n
       if (method === 'POST' && path === '/api/cart/items') {
         const { userId } = await requireAuth(req);
         const body = await readJson(req);
-        return sendJson(res, 200, await api.addToCart(userId, body?.dishId, body?.qty ?? 1));
+        return sendJson(res, 200, await api.addToCart(userId, body?.dishId, body?.qty ?? 1, {
+          diet: body?.diet,
+          excludeAllergens: body?.excludeAllergens,
+        }));
       }
 
       const cartItemMatch = path.match(/^\/api\/cart\/items\/([^/]+)$/);
@@ -253,7 +265,12 @@ export function createRequestHandler(api: CommerceApi, opts?: { rateLimitMax?: n
         return sendJson(
           res,
           200,
-          await api.previewOrder(userId, { maxTotal: body?.maxTotal, maxEta: body?.maxEta }),
+          await api.previewOrder(userId, {
+            maxTotal: body?.maxTotal,
+            maxEta: body?.maxEta,
+            diet: body?.diet,
+            excludeAllergens: body?.excludeAllergens,
+          }),
         );
       }
 

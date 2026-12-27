@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { NavHeader } from '@/components/NavHeader';
 import { CountUp } from '@/components/GenieMotion';
+import { useVoice, VoiceButtons, VoiceStatus } from '@/components/VoiceControls';
 import { splitAssistantText } from '@/lib/assistantText';
 import { apiFetch, getStoredToken } from '@/lib/api';
 import type { CartView, ChatMessage, OrderPreview, OrderRecord, RecentDishOption, ToolTrace, UserProfile } from '@/lib/types';
@@ -126,6 +127,9 @@ export default function GeniePage() {
   const [loadError, setLoadError] = useState(false);
   const messagesRef = useRef<HTMLDivElement | null>(null);
 
+  const lastReply = [...messages].reverse().find(m => m.role === 'assistant') ?? null;
+  const voice = useVoice({ input, setInput, busy, previewPending: preview !== null, reply: lastReply });
+
   const refreshState = async (tok?: string) => {
     const [p, c, o] = await Promise.all([
       apiFetch<UserProfile>('/api/profile', {}, tok),
@@ -158,7 +162,8 @@ export default function GeniePage() {
 
   const sendMessage = async (textOverride?: string, choice?: { action: 'use_new' | 'keep_old'; change: NonNullable<ChatMessage['cartChoice']> }) => {
     const text = (textOverride ?? input).trim();
-    if (!text || !token || busy) return;
+    if (!text || !token || busy || voice.active) return;
+    voice.onSend();
     setInput('');
     setBusy(true);
 
@@ -452,6 +457,7 @@ export default function GeniePage() {
                 ))}
               </div>
             )}
+            <VoiceStatus voice={voice} />
             <form
               className="composer-row"
               onSubmit={e => {
@@ -467,8 +473,10 @@ export default function GeniePage() {
                 onChange={e => setInput(e.target.value)}
                 placeholder="Ask for a dish, edit your cart, or reply yes to confirm"
                 disabled={busy}
+                readOnly={voice.active}
               />
-              <button type="submit" className="pill-filled t-action" disabled={busy || cartBusy || !input.trim()}>
+              <VoiceButtons voice={voice} disabled={busy} />
+              <button type="submit" className="pill-filled t-action" disabled={busy || cartBusy || voice.active || !input.trim()}>
                 {busy ? '...' : 'Send'}
               </button>
             </form>

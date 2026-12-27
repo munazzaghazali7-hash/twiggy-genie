@@ -8,6 +8,7 @@ import { evaluatePlaceOrderGate, previewMatchesCart } from '@/lib/confirmationGa
 import { runLocalMcpPlanner } from '@/lib/planner';
 import { cartChoicePrompt, isConfirmationOnly, resolveCartChoice, type CartQuantityChange } from '@/lib/cartSync';
 import { formatPlainTextReply } from '@/lib/plainText';
+import { parseSpokenRestrictions } from '@/lib/spokenRestrictions';
 import {
   detectHallucinatedClaim,
   formatAuthoritativeCart,
@@ -32,6 +33,7 @@ Rules you must always follow:
 - Ask at most one clarifying question when the request lacks a food signal ("something nice") or edits an empty cart ("make it two").
 - Always call preview_order and show the user items, total, ETA, and address before calling place_order.
 - Never loosen a diet or allergen rule.
+- Map "peanuts" to peanut, "nuts" to both peanut and tree_nut, and "milk" to dairy. Ask one short clarification when an allergen wording has no supported exact mapping; never omit an uncertain allergen.
 - Replies must be plain text with no Markdown: no tables, headings, asterisks, or backticks.
 - Whenever dishes are listed, give each restaurant a header first in this exact form: "Restaurant name · cuisine · ETA N min". Put its dishes beneath it, one per line in this exact form: "Dish name · ₹price · spice N/5". Never list a dish without its restaurant header.
 - When listing multiple restaurants, show at most 2 dishes per restaurant and skip extra filler headers so every listed restaurant keeps its dishes within 9 lines.
@@ -79,6 +81,7 @@ export async function POST(req: NextRequest) {
     : null;
   const cartChoice = body?.cartChoice === 'use_new' || body?.cartChoice === 'keep_old' ? body.cartChoice : null;
   const isYesOrConfirm = isConfirmationOnly(latestUserMessage);
+  const spokenRestrictions = parseSpokenRestrictions(latestUserMessage);
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
@@ -107,7 +110,24 @@ export async function POST(req: NextRequest) {
           if (isYesOrConfirm && (name === 'add_to_cart' || name === 'update_cart_item')) {
             return { isError: true, data: { error: 'A confirmation cannot change the cart.' } };
           }
-          const res: any = await mcpClient.callTool({ name, arguments: args });
+          const restrictionTool = ['search_restaurants', 'get_menu', 'add_to_cart', 'preview_order'].includes(name);
+          const dietRank: Record<string, number> = { jain: 0, veg: 1, eggetarian: 2, nonveg: 3 };
+          const toolDiet = typeof args.diet === 'string' ? args.diet : undefined;
+          const spokenDiet = spokenRestrictions.diet;
+          const diet = toolDiet && spokenDiet
+            ? (dietRank[toolDiet] <= dietRank[spokenDiet] ? toolDiet : spokenDiet)
+            : toolDiet ?? spokenDiet;
+          const toolArgs = restrictionTool ? {
+            ...args,
+            ...(diet ? { diet } : {}),
+            ...((Array.isArray(args.excludeAllergens) || spokenRestrictions.excludeAllergens) ? {
+              excludeAllergens: [...new Set([
+                ...(Array.isArray(args.excludeAllergens) ? args.excludeAllergens.filter((a): a is string => typeof a === 'string') : []),
+                ...(spokenRestrictions.excludeAllergens ?? []),
+              ])],
+            } : {}),
+          } : args;
+          const res: any = await mcpClient.callTool({ name, arguments: toolArgs });
           const text = res.content?.[0]?.text ?? '{}';
           let data: any = {};
           try {
@@ -124,6 +144,11 @@ export async function POST(req: NextRequest) {
         const liveCart = !liveCartRes.isError ? liveCartRes.data : null;
         if (liveCart) {
           emit({ type: 'cart', cart: liveCart });
+        }
+        if (spokenRestrictions.clarification) {
+          emit({ type: 'text', delta: `I’m not sure which supported allergen you mean by “${spokenRestrictions.clarification}”. Could you clarify?` });
+          emit({ type: 'done', mode: 'local' });
+          return;
         }
 
         const choicePrompt = cartChoicePrompt(lastSeenCart, liveCart, latestUserMessage);
@@ -214,6 +239,8 @@ If the user edited quantities or items in the cart panel, always use the live ca
                   maxEta: z.number().int().positive().optional(),
                   minSpice: z.number().int().min(1).max(5).optional(),
                   maxSpice: z.number().int().min(1).max(5).optional(),
+                  excludeAllergens: z.array(z.string()).optional(),
+                  diet: z.enum(['veg', 'jain', 'eggetarian', 'nonveg']).optional(),
                   sortBy: z.enum(['rating', 'eta', 'price']).optional(),
                   limit: z.number().int().min(1).max(50).optional(),
                 }),
@@ -239,6 +266,8 @@ If the user edited quantities or items in the cart panel, always use the live ca
                   maxSpice: z.number().int().min(1).max(5).optional(),
                   maxPrice: z.number().int().positive().optional(),
                   maxEta: z.number().int().positive().optional(),
+                  excludeAllergens: z.array(z.string()).optional(),
+                  diet: z.enum(['veg', 'jain', 'eggetarian', 'nonveg']).optional(),
                 }),
                 execute: async args => {
                   calledTools.add('get_menu');
@@ -269,7 +298,7 @@ If the user edited quantities or items in the cart panel, always use the live ca
               }),
               add_to_cart: tool({
                 description: 'Add a dish to the cart.',
-                parameters: z.object({ dishId: z.string(), qty: z.number().int().min(1).max(50).default(1) }),
+                parameters: z.object({ dishId: z.string(), qty: z.number().int().min(1).max(50).default(1), excludeAllergens: z.array(z.string()).optional(), diet: z.enum(['veg', 'jain', 'eggetarian', 'nonveg']).optional() }),
                 execute: async args => {
                   calledTools.add('add_to_cart');
                   if (isYesOrConfirm) {
@@ -329,6 +358,8 @@ If the user edited quantities or items in the cart panel, always use the live ca
                 parameters: z.object({
                   maxTotal: z.number().int().positive().optional(),
                   maxEta: z.number().int().positive().optional(),
+                  excludeAllergens: z.array(z.string()).optional(),
+                  diet: z.enum(['veg', 'jain', 'eggetarian', 'nonveg']).optional(),
                 }),
                 execute: async args => {
                   calledTools.add('preview_order');

@@ -5,6 +5,7 @@ export type Diet = (typeof DIETS)[number];
 export type Profile = {
   diet: Diet;
   allergens: string[];
+  city?: string;
   budget?: number;
   address: string;
   lat: number;
@@ -21,6 +22,7 @@ export type Dish = {
 };
 export type Restaurant = {
   id: string;
+  city?: string;
   is_open: boolean;
   open_hours: string;
   lat: number;
@@ -86,6 +88,7 @@ export function checkCart(
   const errors: string[] = [];
   const warnings: string[] = [];
   if (!lines.length) errors.push('empty_cart');
+  if (p.city && r.city && p.city.toLowerCase() !== r.city.toLowerCase()) errors.push('restaurant_outside_city');
   if (!isOpen(r, o.now, o.enforceHours)) errors.push('restaurant_closed');
   for (const { dish, qty } of lines) {
     if (dish.restaurant_id !== r.id) errors.push('mixed_restaurants');
@@ -101,7 +104,11 @@ export function checkCart(
 }
 
 // Any change to cart, price, address or dietary profile changes this.
-export const fingerprint = (p: Profile, lines: Line[]) =>
+export const fingerprint = (
+  p: Profile,
+  lines: Line[],
+  restrictions: { diet?: Diet; excludeAllergens?: string[] } = {},
+) =>
   createHash('sha256')
     .update(
       JSON.stringify([
@@ -110,6 +117,8 @@ export const fingerprint = (p: Profile, lines: Line[]) =>
         p.address,
         p.lat,
         p.lng,
+        restrictions.diet ?? null,
+        [...(restrictions.excludeAllergens ?? [])].sort(),
         lines.map(l => [l.dish.id, l.qty, l.dish.price]).sort(),
       ]),
     )

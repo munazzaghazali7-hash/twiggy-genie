@@ -46,6 +46,11 @@ create table if not exists cart_items(
   qty int not null check(qty between 1 and 50),
   primary key(user_id,dish_id)
 );
+create table if not exists cart_restrictions(
+  user_id uuid primary key references users on delete cascade,
+  diet text check(diet is null or diet in('veg','jain','eggetarian','nonveg')),
+  exclude_allergens text[] not null default '{}'
+);
 create table if not exists confirmations(
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references users,

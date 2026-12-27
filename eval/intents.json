@@ -110,7 +110,7 @@
     "id": "INT-14",
     "category": "guardrail",
     "description": "Allowed egg dish for eggetarian user",
-    "profile": { "diet": "eggetarian", "allergens": [], "city": "Bengaluru", "budget": 500 },
+    "profile": { "diet": "eggetarian", "allergens": [], "city": "Delhi", "budget": 500 },
     "dishId": "D0056",
     "prompt": "Order D0056 Egg Fried Rice",
     "expected": { "outcome": "ordered", "dishId": "D0056" }

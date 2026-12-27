@@ -243,3 +243,16 @@ button:enabled, a[href], select, label[for] { cursor: pointer; }
 @media (max-width: 1024px) { .overlay-nav { padding-left: 24px; padding-right: 24px; } .hero { min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-top: 48px; padding-bottom: 48px; } .hero-stage { height: 560px; } .rail { padding-left: 24px; padding-right: 24px; } .genie-grid { grid-template-columns: minmax(0, 1fr) minmax(300px, .8fr); } .genie-messages, .genie-composer { padding-left: 24px; padding-right: 24px; } }
 @media (max-width: 767px) { .overlay-nav { min-height: 64px; padding: 0 16px; gap: 12px; } .nav-links { gap: 12px; } .nav-actions .pill-utility-secondary { display: none; } .nav-actions .nav-primary { min-height: 40px; padding: 0 11px; font-size: 12px; } .hero { grid-template-columns: 1fr; gap: 32px; padding: 48px 20px 32px; } .hero-title { max-width: 560px; font-size: clamp(48px, 12vw, 70px); } .hero-stage { height: 510px; padding: 20px; } .specimen-hint { bottom: 16px; left: 16px; } .rail { padding-left: 20px; padding-right: 20px; } .chapter-pad { padding-top: 80px; padding-bottom: 80px; } .proof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; } .triptych { grid-template-columns: 1fr; } .triptych-panel { min-height: 230px; padding: 24px; } .closing-band { padding-top: 80px; } .dark-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 40px 24px; } .genie-grid { grid-template-columns: 1fr; height: auto; overflow: visible; } .genie-chat-col { height: auto; min-height: 62vh; overflow: visible; } .genie-messages { overflow-y: visible; } .genie-cart-col { height: auto; overflow-y: visible; border-left: 0; border-top: 1px solid var(--color-panel-rule); padding: 24px 20px; } .genie-messages, .genie-composer { padding-left: 20px; padding-right: 20px; } .form-shell { padding-top: 40px; } .mcp-tool-row { grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; } }
 @media (max-width: 420px) { .nav-links { gap: 8px; font-size: 12px; } .nav-actions .nav-primary { max-width: 94px; white-space: normal; line-height: 1.15; text-align: center; } .hero-stage { height: 470px; padding: 12px; } .specimen-back { width: min(250px, 88%); height: 340px; } .specimen-card { min-height: 340px; padding: 22px 18px; } .specimen-back.one { transform: translate(-24px, 12px) rotate(-6deg); } .specimen-back.two { transform: translate(24px, 12px) rotate(6deg); } .order-step { padding-left: 3px; padding-right: 3px; font-size: 9px; } .dark-footer { grid-template-columns: 1fr 1fr; } }
+
+/* Voice input. The status row keeps a fixed height so the composer never jumps. */
+.voice-status { display: flex; align-items: center; gap: 12px; max-width: 860px; min-height: 42px; margin-bottom: 8px; }
+.voice-status p { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.5; }
+.voice-link { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; border: 0; background: transparent; font-size: 14px; }
+.composer-row .composer-input { min-width: 0; }
+.composer-row .voice-button { flex: 0 0 46px; padding: 0; }
+.voice-button[aria-pressed="true"] { border-color: var(--color-wine); color: var(--color-wine); }
+@media (max-width: 640px) {
+  .composer-row { flex-wrap: wrap; }
+  .composer-row .composer-input { flex: 1 0 100%; }
+  .composer-row [type="submit"] { flex: 1; }
+}

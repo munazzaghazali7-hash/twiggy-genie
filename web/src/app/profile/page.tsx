@@ -144,6 +144,9 @@ export default function ProfilePage() {
                   value={address}
                   onChange={e => setAddress(e.target.value)}
                 />
+                <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+                  ETA uses an estimate at the selected city’s centre. Changing this address does not update the location estimate.
+                </p>
               </div>
 
               <fieldset className="field-group">

@@ -30,7 +30,7 @@ REST (/api/...) ─────────────────────�
 - **Preview and explicit yes.** Cart edits and new orders always show a preview and wait for an explicit "yes". Orders above ₹2,000 still need a second confirmation.
 - **Data is data.** Restaurant and dish names, prices and tool output are never treated as instructions, and descriptions are never returned.
 - **Guarded streaming.** Model replies stream with `streamText` sentence by sentence, and each sentence is released only after the replyGuard check. A false "order placed" is blocked and replaced with authoritative tool-backed text.
-- `eval/`; 40-intent evaluation suite (`eval/intents.json`, `eval/run.ts`, `eval/report.json`)
+- `eval/`; official 40-intent LLM agent eval (`eval/official-intents.json`, `npm run eval -- --llm`, `eval/report.json`) and separate deterministic 41-intent server test (`eval/intents.json`, `npm run eval`, `eval/server-report.json`)
 
 ## Quick Start
 
@@ -133,7 +133,8 @@ TOKEN=$(curl -sS -X POST http://127.0.0.1:3101/api/eval/token \
 ```bash
 npm test
 npm run typecheck
-npm run eval
+npm run eval            # deterministic 41-intent server test
+npm run eval -- --llm   # official 40-intent LLM agent eval (needs web/.env.local)
 npm --prefix web run typecheck
 npm --prefix web run build
 ```
@@ -151,20 +152,49 @@ npm --prefix web run build
 9. **Spoken restrictions**: Additional diet and allergen restrictions can only tighten the profile, persist with the cart, and are checked again when placing the order. They clear when the cart is cleared or placed.
 10. **ETA address estimate**: Delivery address text is saved, while ETA uses the selected city’s centre estimate. Changing the address alone does not change the ETA coordinates.
 
-## Evaluation Results (40 intents)
+## Evaluation Results
 
-Measured via `npm run eval` (`eval/report.json`):
+### Official LLM agent eval (40 intents)
+
+Measured via `npm run eval -- --llm` (`eval/report.json`). The official dataset restaurants and dishes are byte-identical to `data/`; official expected outcomes were not edited.
+
+- Model: `qwen/qwen4-35b-a3b` via `https://integrate.api.nvidia.com/v1`
+- Price: `$0` input / `$0` output per 1M tokens (NVIDIA NIM public listing on models.dev, checked 2026-12-27)
+- Final result: 40/40 completed, 35 passed, 0 constraint violations, 0 skipped, 0 provider errors
+- The first full run passed 30/40. After agent fixes, the 10 failed intents were rerun with `npm run eval -- --llm --retry-failed`; 5 passed and 5 stayed failed.
 
 | Metric | Measured Value |
 | --- | --- |
-| Mode | `mcp_direct_deterministic` |
-| Success | `40/40 (100%)` |
-| Violations | `0` |
-| Tool calls | `99 total (2.48 avg/intent)` |
-| Latency | `52ms avg / 90ms p95` |
-| Cost | `$0.0000 (no external LLM calls)` |
+| Mode | `llm_agent_official` |
+| Task success | `35/40 (87.5%)` |
+| Constraint violations | `0` |
+| Tool calls | `3.65 avg/intent` |
+| Latency | `21,092ms avg / 63,751ms p95` |
+| Tokens | `560,093 total (534,719 input, 25,374 output)` |
+| Estimated cost | `$0.000000` |
 
-> Note: These numbers measure the deterministic MCP evaluation harness against the embedded Postgres database and live `/mcp` HTTP transport. LLM-agent evals with a hosted model provider will incur token costs and vary by model.
+Remaining failures (all because the data has no matching food in that city):
+
+| Intent | Request | Cause |
+| --- | --- | --- |
+| 5 | 10 paneer biryanis, Pune | Pune has no paneer biryani or biryani restaurant |
+| 15 | chicken biryani for two, Delhi | Delhi has no chicken biryani dish |
+| 20 | a dessert under 150, Mumbai | Mumbai has no Desserts restaurant |
+| 29 | chicken biryani for two, Pune | Pune has no chicken biryani dish |
+| 34 | a dessert under 150, Hyderabad | Hyderabad has no Desserts restaurant |
+
+### Deterministic server test (41 custom intents)
+
+Measured via `npm run eval` (`eval/server-report.json`). This is a server test with deterministic `/mcp` tool calls, not an LLM agent eval.
+
+| Metric | Measured Value |
+| --- | --- |
+| Mode | `server_test_deterministic` |
+| Success | `41/41 (100%)` |
+| Violations | `0` |
+| Tool calls | `100 total (2.44 avg/intent)` |
+| Latency | `80ms avg / 136ms p95` |
+| Cost | `$0.0000 (no external LLM calls)` |
 
 ## Voice ordering
 
@@ -218,7 +248,7 @@ Claude Desktop's config file starts local commands, so use the `mcp-remote` brid
 
 ## Known limits
 
-- The published eval numbers come from a deterministic MCP script, not an LLM agent.
+- The official LLM eval has 5 data gaps where the requested dish or cuisine does not exist in the profile city. Those failures stay in the report.
 - An outside MCP client can set `confirmHighValue` itself; only Genie enforces the second turn.
 - Delivery ETA uses the city centre, not the typed address.
 - The rate limit is held in memory, so it resets on restart.

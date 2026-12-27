@@ -71,6 +71,7 @@ async function main() {
   const args = process.argv.slice(2);
   const llmMode = args.includes('--llm');
   const reset = args.includes('--reset');
+  const retryFailed = args.includes('--retry-failed');
   const limitIndex = args.indexOf('--limit');
   const limit = limitIndex >= 0 ? Number(args[limitIndex + 1]) : Number.MAX_SAFE_INTEGER;
   const intentIndex = args.indexOf('--intent');
@@ -79,7 +80,7 @@ async function main() {
     : null;
   if (limitIndex >= 0 && (!Number.isInteger(limit) || limit < 1)) throw new Error('--limit must be a positive integer');
   if (intentIndex >= 0 && (!intentFilter || intentFilter.size === 0)) throw new Error('--intent requires comma-separated official intent ids');
-  if ((reset || limitIndex >= 0 || intentIndex >= 0) && !llmMode) throw new Error('--reset, --limit, and --intent require --llm');
+  if ((reset || retryFailed || limitIndex >= 0 || intentIndex >= 0) && !llmMode) throw new Error('--reset, --retry-failed, --limit, and --intent require --llm');
   const customIntents: Intent[] = JSON.parse(readFileSync(new URL('./intents.json', import.meta.url), 'utf8'));
 
   const pg = new PGlite();
@@ -98,7 +99,7 @@ async function main() {
       : allOfficialIntents;
     if (intentFilter && officialIntents.length === 0) throw new Error(`No official intents matched --intent ${[...intentFilter].join(',')}`);
     try {
-      await runLlmMode({ intents: officialIntents, backendUrl: baseUrl, limit, reset });
+      await runLlmMode({ intents: officialIntents, backendUrl: baseUrl, limit, reset, retryFailed });
     } finally {
       await new Promise<void>((resolve, reject) => server.close(err => (err ? reject(err) : resolve())));
       await pg.close();

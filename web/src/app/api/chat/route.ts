@@ -31,7 +31,7 @@ Rules you must always follow:
 - Never invent a restaurant, dish, or price. Say plainly when nothing matches or a restaurant does not exist.
 - Never invent a delivery address or confirmation ID, and never claim you updated the cart, generated a preview, or placed an order unless you actually called the corresponding tool in this turn.
 - When no dish matches a diet+allergen+cuisine combination, say so clearly and offer another cuisine.
-- Ask at most one clarifying question per turn. Act immediately when the request gives clear constraints (diet, allergens, cuisine, meal type, budget, delivery time, or quantity), even if it does not name a specific dish: choose the best matching dish yourself, add it to the cart, and show the preview for confirmation. Never ask the user to pick between valid matching dishes. When a reference could match more than one cart item, ask which one in one question. When it matches exactly one item, act without asking. Ask only when the request lacks a food signal ("something nice"), edits an empty cart ("make it two"), or a reference is ambiguous.
+- Ask at most one clarifying question per turn. Never answer an order request with a list of candidate dishes and a question like "which one?" or "want me to add one?". When the request gives clear constraints (diet, allergens, cuisine, meal type, budget, delivery time, or quantity), even without a dish name, choose the single best allowed dish yourself, call add_to_cart, then call preview_order in the same turn, and ask only for a yes/no order confirmation. Use qty 2 for "for two" and the stated quantity for group orders. For example, for "jain food, gluten free" do not list options: pick the best allowed dish, call add_to_cart and preview_order, then reply with the preview and ask only for yes or no. For "chicken biryani for two" add qty 2 and call preview_order. When a reference could match more than one cart item, ask which one in one question. When it matches exactly one item, act without asking. Ask only when the request lacks a food signal ("something nice"), edits an empty cart ("make it two"), or a reference is ambiguous.
 - Always call preview_order and show the user items, total, ETA, and address before calling place_order. Never place an order without an explicit yes after the preview, and above ₹2,000 wait for a second explicit confirmation.
 - Never loosen a diet or allergen rule.
 - For "remove X", remove the dish named X, not the last cart line. For "make it two" or another quantity edit, change the cart item being discussed; if more than one item could match, ask one question first.
@@ -139,7 +139,7 @@ export async function POST(req: NextRequest) {
           } catch {
             data = { raw: text };
           }
-          return { isError: Boolean(res.isError), data };
+          return { isError: Boolean(res.isError), data, requestArgs: toolArgs };
         };
 
         const openAiKey = process.env.OPENAI_API_KEY?.trim();
@@ -190,7 +190,7 @@ export async function POST(req: NextRequest) {
         if (editIntent) {
           const runToolForEdit = async (name: string, args: Record<string, unknown> = {}) => {
             const res = await callTool(name, args);
-            emitTrace(name, args, res.data, res.isError);
+            emitTrace(name, res.requestArgs ?? args, res.data, res.isError);
             return res;
           };
           await runCartEdit(editIntent, {
@@ -277,7 +277,7 @@ If the user edited quantities or items in the cart panel, always use the live ca
                       if (r?.id && r?.name) knownRestaurants.set(String(r.id), String(r.name));
                     }
                   }
-                  emitTrace('search_restaurants', args, res.data, res.isError);
+                  emitTrace('search_restaurants', res.requestArgs ?? args, res.data, res.isError);
                   return res.data;
                 },
               }),
@@ -317,7 +317,7 @@ If the user edited quantities or items in the cart panel, always use the live ca
                     }
                     emit({ type: 'recentDishes', dishes: sessionDishes.slice(0, 30) });
                   }
-                  emitTrace('get_menu', args, res.data, res.isError);
+                  emitTrace('get_menu', res.requestArgs ?? args, res.data, res.isError);
                   return res.data;
                 },
               }),
@@ -332,7 +332,7 @@ If the user edited quantities or items in the cart panel, always use the live ca
                     return blocked;
                   }
                   const res = await callTool('add_to_cart', args);
-                  emitTrace('add_to_cart', args, res.data, res.isError);
+                  emitTrace('add_to_cart', res.requestArgs ?? args, res.data, res.isError);
                   if (!res.isError) {
                     cartMutatedSuccessfully = true;
                     suppressModelText = true;
@@ -355,7 +355,7 @@ If the user edited quantities or items in the cart panel, always use the live ca
                     return blocked;
                   }
                   const res = await callTool('update_cart_item', args);
-                  emitTrace('update_cart_item', args, res.data, res.isError);
+                  emitTrace('update_cart_item', res.requestArgs ?? args, res.data, res.isError);
                   if (!res.isError) {
                     cartMutatedSuccessfully = true;
                     suppressModelText = true;
@@ -373,7 +373,7 @@ If the user edited quantities or items in the cart panel, always use the live ca
                 execute: async () => {
                   calledTools.add('view_cart');
                   const res = await callTool('view_cart', {});
-                  emitTrace('view_cart', {}, res.data, res.isError);
+                  emitTrace('view_cart', res.requestArgs ?? {}, res.data, res.isError);
                   if (!res.isError) {
                     lastCartFromTool = res.data as CartView;
                     emit({ type: 'cart', cart: res.data });
@@ -392,7 +392,7 @@ If the user edited quantities or items in the cart panel, always use the live ca
                 execute: async args => {
                   calledTools.add('preview_order');
                   const res = await callTool('preview_order', args);
-                  emitTrace('preview_order', args, res.data, res.isError);
+                  emitTrace('preview_order', res.requestArgs ?? args, res.data, res.isError);
                   if (res.isError && res.data?.error === 'over_max_total') {
                     overMaxPreview.current = { total: Number(lastCartFromTool?.total ?? liveCart?.total ?? 0), limit: Number(args.maxTotal ?? 0) };
                     suppressModelText = true;
@@ -444,7 +444,7 @@ If the user edited quantities or items in the cart panel, always use the live ca
                     confirmationId: effectivePreview!.confirmationId,
                     confirmHighValue: gate.confirmHighValue,
                   });
-                  emitTrace('place_order', args, res.data, res.isError);
+                  emitTrace('place_order', res.requestArgs ?? args, res.data, res.isError);
                   if (!res.isError) {
                     lastOrderFromTool = res.data as OrderRecord;
                     lastPreviewFromTool = null;
@@ -466,7 +466,7 @@ If the user edited quantities or items in the cart panel, always use the live ca
                 execute: async args => {
                   calledTools.add('track_order');
                   const res = await callTool('track_order', args);
-                  emitTrace('track_order', args, res.data, res.isError);
+                  emitTrace('track_order', res.requestArgs ?? args, res.data, res.isError);
                   if (!res.isError) emit({ type: 'order', order: res.data });
                   return res.data;
                 },
@@ -477,7 +477,7 @@ If the user edited quantities or items in the cart panel, always use the live ca
                 execute: async args => {
                   calledTools.add('cancel_order');
                   const res = await callTool('cancel_order', args);
-                  emitTrace('cancel_order', args, res.data, res.isError);
+                  emitTrace('cancel_order', res.requestArgs ?? args, res.data, res.isError);
                   if (!res.isError) emit({ type: 'order', order: res.data });
                   return res.data;
                 },
@@ -590,7 +590,10 @@ If the user edited quantities or items in the cart panel, always use the live ca
           if (replyText !== null) {
             releaseGuardedText(replyText, calledTools, delta => emit({ type: 'text', delta }));
           } else if (!streamOutcome.emitted.trim()) {
-            releaseGuardedText('Done.', calledTools, delta => emit({ type: 'text', delta }));
+            const fallback = calledTools.size > 0
+              ? 'I could not complete that request. Tell me what to change, such as price, delivery time, or cuisine.'
+              : 'Done.';
+            releaseGuardedText(fallback, calledTools, delta => emit({ type: 'text', delta }));
           }
           emit({ type: 'done', mode: 'llm' });
         } else {

@@ -22,7 +22,7 @@ TypeScript on Node 22, Postgres, official MCP TypeScript SDK, Next.js with the V
 | `src/server.ts` | HTTP server, auth and commerce REST API, health and metadata endpoints | Built |
 | `src/mcp.ts` | Authenticated Streamable HTTP MCP server at `/mcp` | Built |
 | `web/` | Next.js Genie chat, auth and profile pages | Built |
-| `eval/` | Deterministic MCP eval runner and 40-intent report | Built |
+| `eval/` | Official 40-intent LLM agent eval (`eval/report.json`) and deterministic 41-intent server test (`eval/server-report.json`) | Built |
 | `test/` | Rules, auth/REST, order-flow and MCP tests | Built |
 
 ## Order safety

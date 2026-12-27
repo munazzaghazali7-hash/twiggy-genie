@@ -152,7 +152,6 @@ async function postChat(
   let tokens = 0;
   let inputTokens = 0;
   let outputTokens = 0;
-  const seenEvents: string[] = [];
   const decoder = new TextDecoder();
   let buffer = '';
   for await (const chunk of response.body) {
@@ -164,7 +163,6 @@ async function postChat(
       if (!dataLine) continue;
       let event: Record<string, any>;
       try { event = JSON.parse(dataLine.slice(5).trim()); } catch { continue; }
-      seenEvents.push(String(event.type));
       if (event.type === 'text') turn.text += String(event.delta ?? '');
       else if (event.type === 'trace') {
         turn.traces.push({
@@ -212,11 +210,7 @@ async function postChat(
     }
   }
   if (turn.mode !== 'llm') {
-    return {
-      providerError: {
-        message: `Genie did not use LLM mode; check OPENAI_API_KEY and model configuration (events=${seenEvents.join(',')}; text=${turn.text.slice(0, 240)})`,
-      },
-    };
+    return { providerError: { message: 'Genie did not use LLM mode; check OPENAI_API_KEY and model configuration' } };
   }
   return { turn, tokens, inputTokens, outputTokens };
 }
@@ -368,7 +362,7 @@ function writeReport(path: URL, summary: ReturnType<typeof computeLlmSummary>, r
   writeFileSync(path, JSON.stringify({ summary, results }, null, 2));
 }
 
-export async function runLlmMode(options: { intents: AgentIntent[]; backendUrl: string; limit: number; reset: boolean }) {
+export async function runLlmMode(options: { intents: AgentIntent[]; backendUrl: string; limit: number; reset: boolean; retryFailed?: boolean }) {
   const envFile = readWebEnv();
   const mergedEnv: Record<string, string | undefined> = { ...envFile, ...process.env };
   const model = (mergedEnv.OPENAI_MODEL ?? '').trim() || 'gpt-4o-mini';
@@ -389,9 +383,10 @@ export async function runLlmMode(options: { intents: AgentIntent[]; backendUrl: 
         for (const result of saved.results ?? []) {
           if (result && validIds.has(result.id)) byId.set(result.id, result);
         }
+        const keptResults = [...byId.values()].filter(result => !options.retryFailed || result.passed);
         state = {
           ...emptyState(model, pricing, saved.startedAt ?? nowIso),
-          results: [...byId.values()],
+          results: keptResults,
           providerErrors: (saved.providerErrors ?? []).filter(error => validIds.has(error.intentId)),
           tokenEvents: Array.isArray(saved.tokenEvents) ? saved.tokenEvents : [],
         };
@@ -469,10 +464,6 @@ export async function runLlmMode(options: { intents: AgentIntent[]; backendUrl: 
   if (summary.skipped > 0) console.log(`WARNING: ${summary.skipped} intent(s) are skipped/not completed and are NOT counted as passed.`);
   for (const error of state.providerErrors.slice(-10)) {
     console.log(`  ${error.intentId}: HTTP ${error.status ?? '?'} ${error.message}`);
-  }
-  if (state.providerErrors.length > 0) {
-    console.log('--- Recent Genie web server log ---');
-    console.log(web.getLogs().slice(-2500));
   }
   if (summary.failed > 0 || summary.skipped > 0) process.exitCode = 1;
   return summary;

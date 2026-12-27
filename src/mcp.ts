@@ -27,8 +27,21 @@ const SAFE_ERROR_CODES = new Set([
 ]);
 
 function toolResult(data: unknown) {
+  const structuredContent =
+    data !== null && typeof data === 'object' && !Array.isArray(data)
+      ? (data as Record<string, unknown>)
+      : undefined;
+  if (!structuredContent) throw new Error('MCP tool output must be an object');
   return {
     content: [{ type: 'text' as const, text: JSON.stringify(data) }],
+    structuredContent,
+  };
+}
+
+function listResult(key: 'restaurants' | 'dishes', data: unknown[]) {
+  return {
+    content: [{ type: 'text' as const, text: JSON.stringify(data) }],
+    structuredContent: { [key]: data },
   };
 }
 
@@ -44,6 +57,91 @@ function toolError(err: unknown) {
   };
 }
 
+const restaurantOutput = z.object({
+  id: z.string(),
+  name: z.string(),
+  cuisine: z.string(),
+  rating: z.number(),
+  openHours: z.string(),
+  priceBand: z.number(),
+  etaMinutes: z.number(),
+  minPrice: z.number(),
+  matchingDishes: z.number().int(),
+});
+
+const dishOutput = z.object({
+  id: z.string(),
+  name: z.string(),
+  price: z.number(),
+  vegType: z.enum(['veg', 'egg', 'nonveg']),
+  jainFriendly: z.boolean(),
+  spiceLevel: z.number(),
+  allergens: z.array(z.string()),
+  prepMinutes: z.number(),
+  rating: z.number(),
+  etaMinutes: z.number(),
+});
+
+const cartItemOutput = z.object({
+  dishId: z.string(),
+  name: z.string(),
+  qty: z.number().int(),
+  price: z.number(),
+});
+
+const cartOutput = z.object({
+  items: z.array(cartItemOutput),
+  total: z.number(),
+  errors: z.array(z.string()),
+  warnings: z.array(z.string()),
+  highValue: z.boolean(),
+  restaurantId: z.string().optional(),
+  restaurantName: z.string().optional(),
+  etaMinutes: z.number().optional(),
+});
+
+const previewOrderOutput = z.object({
+  ...cartOutput.shape,
+  confirmationId: z.string().uuid(),
+  expiresAt: z.string(),
+  address: z.string(),
+});
+
+const placeOrderOutput = z.object({
+  orderId: z.string().uuid(),
+  restaurantId: z.string(),
+  restaurantName: z.string(),
+  status: z.literal('PLACED'),
+  total: z.number(),
+  etaMinutes: z.number(),
+  address: z.string(),
+});
+
+const orderStatusOutput = z.object({
+  orderId: z.string().uuid(),
+  restaurantId: z.string(),
+  restaurantName: z.string(),
+  items: z.array(cartItemOutput),
+  total: z.number(),
+  address: z.string(),
+  etaMinutes: z.number(),
+  status: z.enum(['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED']),
+  placedAt: z.string(),
+  cancelledAt: z.string().nullable(),
+});
+
+export const toolOutputSchemas = {
+  search_restaurants: z.object({ restaurants: z.array(restaurantOutput) }),
+  get_menu: z.object({ dishes: z.array(dishOutput) }),
+  add_to_cart: cartOutput,
+  update_cart_item: cartOutput,
+  view_cart: cartOutput,
+  preview_order: previewOrderOutput,
+  place_order: placeOrderOutput,
+  track_order: orderStatusOutput,
+  cancel_order: orderStatusOutput,
+} as const;
+
 export function createMcpServerForUser(api: CommerceApi, userId: string): McpServer {
   const server = new McpServer({
     name: 'twiggy-genie',
@@ -56,6 +154,7 @@ export function createMcpServerForUser(api: CommerceApi, userId: string): McpSer
       title: 'Search Restaurants',
       description:
         'Search open restaurants in the authenticated user city that have at least one dish matching the user diet, allergens, and optional filters. Never returns descriptions.',
+      outputSchema: toolOutputSchemas.search_restaurants,
       inputSchema: {
         cuisine: z.string().min(1).max(60).optional().describe('Exact cuisine name, e.g. South Indian, Biryani, Chinese, Healthy'),
         query: z.string().min(1).max(100).optional().describe('Search restaurant, cuisine, or dish names only. Do not put spice terms here; use minSpice for spice preferences.'),
@@ -74,7 +173,7 @@ export function createMcpServerForUser(api: CommerceApi, userId: string): McpSer
     },
     async args => {
       try {
-        return toolResult(await api.searchRestaurants(userId, args));
+        return listResult('restaurants', await api.searchRestaurants(userId, args));
       } catch (err) {
         return toolError(err);
       }
@@ -87,6 +186,7 @@ export function createMcpServerForUser(api: CommerceApi, userId: string): McpSer
       title: 'Get Menu',
       description:
         'List dishes at a restaurant that are safe for the authenticated user diet and allergens.',
+      outputSchema: toolOutputSchemas.get_menu,
       inputSchema: {
         restaurantId: z.string().min(1).max(32).describe('Restaurant ID, e.g. R001'),
         query: z.string().min(1).max(100).optional().describe('Filter dishes by name'),
@@ -102,7 +202,7 @@ export function createMcpServerForUser(api: CommerceApi, userId: string): McpSer
     },
     async ({ restaurantId, ...filters }) => {
       try {
-        return toolResult(await api.getMenu(userId, restaurantId, filters));
+        return listResult('dishes', await api.getMenu(userId, restaurantId, filters));
       } catch (err) {
         return toolError(err);
       }
@@ -115,6 +215,7 @@ export function createMcpServerForUser(api: CommerceApi, userId: string): McpSer
       title: 'Add to Cart',
       description:
         'Add a dish (incrementing quantity if already present) to the authenticated user cart. Enforces diet, allergens, open status, and single-restaurant cart rules.',
+      outputSchema: toolOutputSchemas.add_to_cart,
       inputSchema: {
         dishId: z.string().min(1).max(32).describe('Dish ID, e.g. D0001'),
         qty: z.number().int().min(1).max(50).default(1).describe('Quantity to add (1-50)'),
@@ -137,6 +238,7 @@ export function createMcpServerForUser(api: CommerceApi, userId: string): McpSer
       title: 'Update Cart Item',
       description:
         'Set the exact quantity of a dish in the cart (0 removes the item). Useful for "make it two" or removing items.',
+      outputSchema: toolOutputSchemas.update_cart_item,
       inputSchema: {
         dishId: z.string().min(1).max(32).describe('Dish ID, e.g. D0001'),
         qty: z.number().int().min(0).max(50).describe('New exact quantity (0 removes the item)'),
@@ -156,6 +258,7 @@ export function createMcpServerForUser(api: CommerceApi, userId: string): McpSer
     {
       title: 'View Cart',
       description: 'Return the authenticated user cart, total, ETA, warnings, and high-value flag.',
+      outputSchema: toolOutputSchemas.view_cart,
       inputSchema: {},
       annotations: { readOnlyHint: true },
     },
@@ -174,6 +277,7 @@ export function createMcpServerForUser(api: CommerceApi, userId: string): McpSer
       title: 'Preview Order',
       description:
         'Validate the cart (including optional spoken maxTotal and maxEta limits) and issue a single-use 5-minute confirmationId tied to the exact cart, prices, address, and dietary profile.',
+      outputSchema: toolOutputSchemas.preview_order,
       inputSchema: {
         maxTotal: z.number().int().positive().max(1_000_000).optional().describe('Hard spoken budget limit in INR'),
         maxEta: z.number().int().positive().max(240).optional().describe('Hard spoken delivery-time limit in minutes'),
@@ -196,6 +300,7 @@ export function createMcpServerForUser(api: CommerceApi, userId: string): McpSer
       title: 'Place Order',
       description:
         'Place an order using a valid, unexpired, unused confirmationId from preview_order. Orders above INR 2,000 require confirmHighValue=true after a second user confirmation.',
+      outputSchema: toolOutputSchemas.place_order,
       inputSchema: {
         confirmationId: z.string().uuid().describe('Confirmation UUID returned by preview_order'),
         confirmHighValue: z.boolean().default(false).describe('Must be true when order total exceeds INR 2,000'),
@@ -215,6 +320,7 @@ export function createMcpServerForUser(api: CommerceApi, userId: string): McpSer
     {
       title: 'Track Order',
       description: 'Get the current status of an order belonging to the authenticated user.',
+      outputSchema: toolOutputSchemas.track_order,
       inputSchema: {
         orderId: z.string().uuid().describe('Order UUID'),
       },
@@ -234,6 +340,7 @@ export function createMcpServerForUser(api: CommerceApi, userId: string): McpSer
     {
       title: 'Cancel Order',
       description: 'Cancel an order belonging to the authenticated user while it is PLACED or ACCEPTED.',
+      outputSchema: toolOutputSchemas.cancel_order,
       inputSchema: {
         orderId: z.string().uuid().describe('Order UUID'),
       },

@@ -26,4 +26,4 @@ Project skills are in `.agents/skills`. Say which skill you are using.
 - `docs/design.md` wins over any skill's design opinions.
 
 ## Known gaps
-Built: auth, REST routes, MCP server, Genie, eval script. Not done: a public deployment, a run in MCP Inspector, and an eval that uses a real LLM (the current 40/40 is a deterministic script). An outside MCP client can set `confirmHighValue` itself; only Genie enforces the second confirmation.
+Built: auth, REST routes, MCP server (full order verified in MCP Inspector 2.21.0 CLI, see README), Genie, eval script. Not done: a public deployment and an eval that uses a real LLM (the current 40/40 is a deterministic script). An outside MCP client can set `confirmHighValue` itself; only Genie enforces the second confirmation.

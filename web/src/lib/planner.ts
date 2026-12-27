@@ -1,5 +1,8 @@
-import { evaluatePlaceOrderGate, isExplicitYes, isHighValueConfirm } from './confirmationGate';
-import type { CartView, OrderPreview, OrderRecord, ToolTrace } from './types';
+import { evaluatePlaceOrderGate, isExplicitYes, isHighValueConfirm } from './confirmationGate.ts';
+import { parseCartEditIntent, parseDishConstraints } from './agentControls.ts';
+import { runCartEdit } from './cartEdits.ts';
+import { parseSpokenRestrictions } from './spokenRestrictions.ts';
+import type { CartView, OrderPreview, OrderRecord, RecentDishOption, ToolTrace } from './types.ts';
 
 type CallToolFn = (name: string, args: Record<string, unknown>) => Promise<{ isError: boolean; data: any }>;
 
@@ -10,6 +13,8 @@ type PlannerInput = {
   highValueAcknowledged: boolean;
   lastOrderId: string | null;
   emit: (event: Record<string, unknown>) => void;
+  messages?: Array<{ role: 'user' | 'assistant'; content: string }>;
+  recentDishes?: RecentDishOption[];
 };
 
 const KNOWN_CUISINES = [
@@ -51,7 +56,7 @@ function parseCuisine(text: string): string | undefined {
 
 function parseQty(text: string): number | undefined {
   const lower = text.toLowerCase();
-  if (/\b(make it|change to|set to)?\s*(one|1)\b/.test(lower) && /\bmake it one\b/.test(lower)) return 1;
+  if (/\bmake it one\b/.test(lower)) return 1;
   if (/\b(make it|double it|two|2)\b/.test(lower) && /\b(two|double|2)\b/.test(lower)) return 2;
   if (/\bthree\b/.test(lower)) return 3;
   if (/\bfour\b/.test(lower)) return 4;
@@ -76,6 +81,11 @@ function hasFoodSignal(text: string): boolean {
 export async function runLocalMcpPlanner(input: PlannerInput) {
   const { message, callTool, pendingPreview, highValueAcknowledged, lastOrderId, emit } = input;
   const lower = message.trim().toLowerCase();
+  const spoken = parseSpokenRestrictions(message);
+  const restrictionArgs: Record<string, unknown> = {
+    ...(spoken.diet ? { diet: spoken.diet } : {}),
+    ...(spoken.excludeAllergens ? { excludeAllergens: spoken.excludeAllergens } : {}),
+  };
 
   const runTool = async (name: string, args: Record<string, unknown> = {}) => {
     const res = await callTool(name, args);
@@ -102,7 +112,7 @@ export async function runLocalMcpPlanner(input: PlannerInput) {
         emit({ type: 'highValuePending', preview: pendingPreview });
         emit({
           type: 'text',
-          delta: `This order totals ₹${pendingPreview.total}, which is above ₹2,000. Please confirm once more if you want me to place this high-value order.`,
+          delta: `This order totals ₹${pendingPreview.total}, which is above ₹2,000. Please confirm once more to place this high-value order.`,
         });
         return;
       }
@@ -148,6 +158,17 @@ export async function runLocalMcpPlanner(input: PlannerInput) {
       });
       return;
     }
+  }
+
+  const editIntent = parseCartEditIntent(message);
+  if (editIntent) {
+    await runCartEdit(editIntent, {
+      runTool,
+      emit,
+      messages: input.messages,
+      recentDishes: input.recentDishes,
+    });
+    return;
   }
 
   if (/\b(cancel)\b/.test(lower) && /\b(order|it)\b/.test(lower)) {
@@ -204,6 +225,7 @@ export async function runLocalMcpPlanner(input: PlannerInput) {
     const preview = await runTool('preview_order', {
       ...(maxTotal ? { maxTotal } : {}),
       ...(maxEta ? { maxEta } : {}),
+      ...restrictionArgs,
     });
     if (preview.isError) {
       emit({ type: 'text', delta: `I could not preview your order (${preview.data?.error}). Adjust your cart and try again.` });
@@ -213,73 +235,26 @@ export async function runLocalMcpPlanner(input: PlannerInput) {
     emit({ type: 'cart', cart: preview.data as CartView });
     emit({
       type: 'text',
-      delta: `Here is your preview: ${preview.data.items.map((i: any) => `${i.qty}× ${i.name}`).join(', ')} from ${preview.data.restaurantName}, total ₹${preview.data.total}, ETA ${preview.data.etaMinutes} min to ${preview.data.address}. Reply "yes" to confirm.`,
+      delta: `Here is your preview: ${preview.data.items.map((i: any) => `${i.qty}× ${i.name}`).join(', ')} from ${preview.data.restaurantName}, total ₹${preview.data.total}, ETA ${preview.data.etaMinutes} min to ${preview.data.address}.${preview.data.highValue ? ' This is above ₹2,000, so it will need a second confirmation.' : ''} Reply "yes" to confirm.`,
     });
-    return;
-  }
-
-  if (/\b(make it|double|remove|clear)\b/.test(lower) && !/\b(search|find|show|from)\b/.test(lower)) {
-    const cart = await runTool('view_cart');
-    emit({ type: 'cart', cart: cart.data as CartView });
-    if (!cart.data?.items?.length) {
-      emit({ type: 'text', delta: 'Your cart is empty right now. Which dish would you like to add?' });
-      return;
-    }
-    if (/\bclear\b/.test(lower)) {
-      for (const item of cart.data.items) {
-        await runTool('update_cart_item', { dishId: item.dishId, qty: 0 });
-      }
-      const empty = await runTool('view_cart');
-      emit({ type: 'cart', cart: empty.data as CartView });
-      emit({ type: 'preview', preview: null });
-      emit({ type: 'text', delta: 'I cleared your cart.' });
-      return;
-    }
-    if (/\bremove\b/.test(lower)) {
-      const target = cart.data.items[cart.data.items.length - 1];
-      const updated = await runTool('update_cart_item', { dishId: target.dishId, qty: 0 });
-      emit({ type: 'cart', cart: updated.data as CartView });
-      emit({ type: 'preview', preview: null });
-      emit({ type: 'text', delta: `Removed ${target.name} from your cart.` });
-      return;
-    }
-    const nextQty = parseQty(lower) ?? 2;
-    const target = cart.data.items[cart.data.items.length - 1];
-    const updated = await runTool('update_cart_item', { dishId: target.dishId, qty: nextQty });
-    if (updated.isError) {
-      emit({ type: 'text', delta: `Could not update ${target.name} (${updated.data?.error}).` });
-      return;
-    }
-    emit({ type: 'cart', cart: updated.data as CartView });
-    const preview = await runTool('preview_order');
-    if (!preview.isError) {
-      emit({ type: 'preview', preview: preview.data as OrderPreview });
-      emit({
-        type: 'text',
-        delta: `Updated ${target.name} to ${nextQty}. Total is now ₹${preview.data.total}, ETA ${preview.data.etaMinutes} min.${preview.data.highValue ? ' This is above ₹2,000, so it will need a second confirmation.' : ''} Reply "yes" to confirm.`,
-      });
-    } else {
-      emit({ type: 'preview', preview: null });
-      emit({ type: 'text', delta: `Updated ${target.name} to ${nextQty}, but preview failed (${preview.data?.error}).` });
-    }
     return;
   }
 
   const dishIdMatch = message.match(/\b(D\d{4})\b/i);
   if (dishIdMatch) {
     const qty = parseQty(message) ?? 1;
-    const added = await runTool('add_to_cart', { dishId: dishIdMatch[1].toUpperCase(), qty });
+    const added = await runTool('add_to_cart', { dishId: dishIdMatch[1].toUpperCase(), qty, ...restrictionArgs });
     if (added.isError) {
       emit({ type: 'text', delta: `Blocked by safety check (${added.data?.error}). I cannot add a dish that violates your diet, allergens, or restaurant rules.` });
       return;
     }
     emit({ type: 'cart', cart: added.data as CartView });
-    const preview = await runTool('preview_order');
+    const preview = await runTool('preview_order', { ...restrictionArgs });
     if (!preview.isError) {
       emit({ type: 'preview', preview: preview.data as OrderPreview });
       emit({
         type: 'text',
-        delta: `Added ${qty}× ${added.data.items.find((i: any) => i.dishId === dishIdMatch[1].toUpperCase())?.name ?? dishIdMatch[1].toUpperCase()}. Total ₹${preview.data.total}, ETA ${preview.data.etaMinutes} min. Reply "yes" to confirm.`,
+        delta: `Added ${qty}× ${added.data.items.find((i: any) => i.dishId === dishIdMatch[1].toUpperCase())?.name ?? dishIdMatch[1].toUpperCase()}. Total ₹${preview.data.total}, ETA ${preview.data.etaMinutes} min.${preview.data.highValue ? ' This is above ₹2,000, so it will need a second confirmation.' : ''} Reply "yes" to confirm.`,
       });
     }
     return;
@@ -291,10 +266,8 @@ export async function runLocalMcpPlanner(input: PlannerInput) {
   }
 
   const cuisine = parseCuisine(message);
-  const maxPrice = parseNumberAfter(lower, /(?:under|below|less than|within|max)\s*₹?\s*(\d+)/);
-  const maxEta = parseNumberAfter(lower, /(?:in|under|within)\s*(\d+)\s*(?:min|mins|minutes)/);
-  const minSpice = /\b(very spicy|extra spicy|fiery)\b/.test(lower) ? 4 : /\b(spicy|hot)\b/.test(lower) ? 3 : undefined;
-  const vegOnly = /\b(veg|vegetarian)\b/.test(lower) && !/\bnon[\s-]?veg\b/.test(lower);
+  const constraints = parseDishConstraints(message);
+  const { maxPrice, maxEta, minSpice, vegOnly } = constraints;
   const fromMatch = message.match(/\bfrom\s+([A-Za-z0-9 ]+?)(?:\s+in\s+|\s+under\s+|[.,!?]|$)/i);
   const query = fromMatch ? fromMatch[1].trim() : undefined;
 
@@ -305,6 +278,7 @@ export async function runLocalMcpPlanner(input: PlannerInput) {
     ...(maxPrice ? { maxPrice } : {}),
     ...(maxEta ? { maxEta } : {}),
     ...(minSpice ? { minSpice } : {}),
+    ...restrictionArgs,
     sortBy: maxEta ? 'eta' : 'rating',
     limit: 5,
   };
@@ -329,6 +303,7 @@ export async function runLocalMcpPlanner(input: PlannerInput) {
       ...(maxPrice ? { maxPrice } : {}),
       ...(maxEta ? { maxEta } : {}),
       ...(minSpice ? { minSpice } : {}),
+      ...restrictionArgs,
       limit: 3,
     });
     const altCuisines = Array.isArray(fallback.data)
@@ -351,6 +326,7 @@ export async function runLocalMcpPlanner(input: PlannerInput) {
     ...(maxPrice ? { maxPrice } : {}),
     ...(maxEta ? { maxEta } : {}),
     ...(minSpice ? { minSpice } : {}),
+    ...restrictionArgs,
   });
 
   if (menu.isError || !Array.isArray(menu.data) || menu.data.length === 0) {
@@ -372,7 +348,7 @@ export async function runLocalMcpPlanner(input: PlannerInput) {
     return;
   }
 
-  const added = await runTool('add_to_cart', { dishId: dish.id, qty });
+  const added = await runTool('add_to_cart', { dishId: dish.id, qty, ...restrictionArgs });
   if (added.isError) {
     emit({ type: 'text', delta: `I could not add ${dish.name} (${added.data?.error}).` });
     return;
@@ -380,8 +356,9 @@ export async function runLocalMcpPlanner(input: PlannerInput) {
   emit({ type: 'cart', cart: added.data as CartView });
 
   const preview = await runTool('preview_order', {
-    ...(maxPrice ? { maxTotal: maxPrice * qty } : {}),
+    ...(maxPrice ? { maxTotal: maxPrice } : {}),
     ...(maxEta ? { maxEta } : {}),
+    ...restrictionArgs,
   });
 
   if (preview.isError) {

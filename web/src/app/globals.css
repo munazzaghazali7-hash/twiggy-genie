@@ -98,8 +98,8 @@ button:enabled, a[href], select, label[for] { cursor: pointer; }
 .pill-outline { color: var(--color-ink); background: transparent; border-color: rgba(34,21,18,.22); }
 .pill-outline:hover:not(:disabled) { border-color: var(--color-ink); }
 .cart-choice-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
-.launch-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--color-paper); pointer-events: none; animation: launch-bg 2.7s var(--ease-standard) forwards; }
-.launch-lockup { width: min(360px, 64vw); aspect-ratio: 175.4 / 44; display: flex; align-items: center; gap: clamp(12px, 1.75vw, 26px); animation: launch-in .9s var(--ease-standard) both, launch-out .8s var(--ease-standard) 1.9s forwards; }
+.launch-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--color-paper); pointer-events: none; animation: launch-bg 2.4s var(--ease-standard) forwards; }
+.launch-lockup { width: min(360px, 64vw); aspect-ratio: 175.4 / 44; display: flex; align-items: center; gap: clamp(12px, 1.75vw, 26px); animation: launch-in .9s var(--ease-standard) both, launch-out .7s var(--ease-standard) 1.7s forwards; }
 .launch-mark { width: 25.1%; height: auto; aspect-ratio: 1; flex: 0 0 auto; overflow: visible; }
 .launch-speed-line, .launch-fork { fill: none; stroke: var(--color-paper); stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
 .launch-speed-line { opacity: 0; animation: launch-line-in .8s var(--ease-standard) forwards; }

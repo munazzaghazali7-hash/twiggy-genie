@@ -20,6 +20,7 @@ const TOOLS = [
 export default function McpPage() {
   const [token, setToken] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [terminalTab, setTerminalTab] = useState<'endpoint' | 'config'>('endpoint');
 
   useEffect(() => {
     setToken(getStoredToken());
@@ -40,9 +41,11 @@ export default function McpPage() {
     null,
     2,
   );
+  const endpointSnippet = `Endpoint\n${mcpUrl}\n\nTest token\n${token ?? '<YOUR_BEARER_TOKEN>'}`;
+  const terminalText = terminalTab === 'endpoint' ? endpointSnippet : configSnippet;
 
   const copy = async () => {
-    await navigator.clipboard.writeText(configSnippet);
+    await navigator.clipboard.writeText(terminalText);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
@@ -59,17 +62,20 @@ export default function McpPage() {
           </span>
         </h1>
 
-        <div className="action-row" style={{ marginBottom: 48 }}>
+        <div className="action-row" style={{ marginBottom: 32 }}>
           <Link href="/auth" className="pill-filled t-action">
             {token ? 'Switch account' : 'Get a bearer token'}
           </Link>
-          <button type="button" className="pill-outline t-action" onClick={copy}>
-            {copied ? 'Copied config' : 'Copy config JSON'}
-          </button>
         </div>
 
-        <div className="t-eyebrow" style={{ marginBottom: 12 }}>CLIENT CONFIGURATION</div>
-        <pre className="code-block" style={{ marginBottom: 56 }}>{configSnippet}</pre>
+        <div className="mcp-tabs" role="tablist" aria-label="MCP connection details">
+          <button type="button" role="tab" aria-selected={terminalTab === 'endpoint'} className={`mcp-tab${terminalTab === 'endpoint' ? ' active' : ''}`} onClick={() => { setTerminalTab('endpoint'); setCopied(false); }}>Endpoint</button>
+          <button type="button" role="tab" aria-selected={terminalTab === 'config'} className={`mcp-tab${terminalTab === 'config' ? ' active' : ''}`} onClick={() => { setTerminalTab('config'); setCopied(false); }}>Client config</button>
+        </div>
+        <div className="mcp-terminal" style={{ marginBottom: 56 }}>
+          <div className="mcp-terminal-head"><span className="t-readout">{terminalTab === 'endpoint' ? 'STREAMABLE HTTP · /MCP' : 'JSON · MCP CLIENT'}</span><button type="button" className="mcp-copy" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button></div>
+          <pre className="code-block">{terminalText}</pre>
+        </div>
 
         <div className="t-eyebrow" style={{ marginBottom: 20 }}>TYPED TOOLS (9)</div>
         <div>
@@ -77,14 +83,6 @@ export default function McpPage() {
             <div
               key={tool.name}
               className="mcp-tool-row"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'minmax(0, 260px) minmax(0, 1fr)',
-                gap: 20,
-                padding: '20px 0',
-                borderTop: '1px solid rgba(0,0,0,0.1)',
-                alignItems: 'baseline',
-              }}
             >
               <span className="t-eyebrow">{tool.name}</span>
               <span className="muted" style={{ fontSize: 17, lineHeight: 1.4 }}>{tool.desc}</span>

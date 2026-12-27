@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 64" width="210" height="64" role="img" aria-label="twiggy logo (dark mode)">
+  
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#7A2E2B" />
+
+  
+  <g fill="none" stroke="#F5F2EC" stroke-width="3.2" stroke-linecap="round">
+    <line x1="11" y1="24" x2="25" y2="24" />
+    <line x1="15" y1="33" x2="25" y2="33" />
+    <line x1="19" y1="42" x2="25" y2="42" />
+  </g>
+
+  
+  <g fill="none" stroke="#F5F2EC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    
+    <path d="M33 13 V25 C33 30.5 37.5 33 41 33 C44.5 33 49 30.5 49 25 V13" />
+    
+    <line x1="41" y1="13" x2="41" y2="52" />
+  </g>
+
+  
+  <text x="78" y="47" fill="#F5F2EC" font-family="Inter, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="44" font-weight="600" letter-spacing="-0.5">twiggy</text>
+</svg>

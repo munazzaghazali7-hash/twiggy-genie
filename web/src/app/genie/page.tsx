@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { NavHeader } from '@/components/NavHeader';
 import { CountUp } from '@/components/GenieMotion';
+import { splitAssistantText } from '@/lib/assistantText';
 import { apiFetch, getStoredToken } from '@/lib/api';
-import type { CartView, ChatMessage, OrderPreview, OrderRecord, ToolTrace, UserProfile } from '@/lib/types';
+import type { CartView, ChatMessage, OrderPreview, OrderRecord, RecentDishOption, ToolTrace, UserProfile } from '@/lib/types';
 
 const SUGGESTIONS = [
   'Something spicy under ₹350 in 45 minutes',
@@ -15,6 +16,84 @@ const SUGGESTIONS = [
   'Make it two',
   'Something nice',
 ];
+
+const ORDER_STEPS = ['Placed', 'Accepted', 'Preparing', 'Out for delivery', 'Delivered'];
+
+function OrderTimeline({ status }: { status: OrderRecord['status'] }) {
+  const activeIndex = status === 'CANCELLED' ? -1 : ORDER_STEPS.findIndex(step => step.toUpperCase().replaceAll(' ', '_') === status);
+  return (
+    <div className="order-timeline" data-progress={activeIndex} aria-label={`Order status: ${status.replaceAll('_', ' ')}`}>
+      {ORDER_STEPS.map((step, index) => (
+        <div key={step} className={`order-step${index === activeIndex ? ' current' : index < activeIndex ? ' complete' : ''}`}>
+          {step}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AssistantReply({ text, isStreaming }: { text: string; isStreaming: boolean }) {
+  const blocks = splitAssistantText(text, isStreaming);
+  const rendered: React.ReactNode[] = [];
+
+  for (let index = 0; index < blocks.length; index += 1) {
+    const block = blocks[index];
+    if (block.type === 'text') {
+      rendered.push(<span className="assistant-plain-line" key={`text-${index}`}>{block.text}</span>);
+      continue;
+    }
+
+    if (block.type === 'restaurant') {
+      const dishes: Extract<(typeof blocks)[number], { type: 'dish' }>[] = [];
+      while (blocks[index + 1]?.type === 'dish') {
+        index += 1;
+        const next = blocks[index];
+        if (next.type === 'dish') dishes.push(next);
+      }
+      rendered.push(
+        <section className="assistant-restaurant-group" key={`restaurant-${index}`}>
+          <h3 className="assistant-restaurant-heading">
+            <span className="t-small-title">{block.name}</span>
+            <span className="t-eyebrow assistant-cuisine">{block.cuisine}</span>
+            <span className="t-readout assistant-eta">ETA {block.eta} min</span>
+          </h3>
+          {dishes.length > 0 && (
+            <ul className="assistant-dish-list">
+              {dishes.map((dish, dishIndex) => (
+                <li className="assistant-dish-row" key={`${index}-${dishIndex}`}>
+                  <span className="assistant-dish-name">{dish.name}</span>
+                  <span className="assistant-dish-price">₹{dish.price}</span>
+                  <span className="assistant-dish-spice">spice {dish.spice}/5</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>,
+      );
+      continue;
+    }
+
+    const dishes = [block];
+    while (blocks[index + 1]?.type === 'dish') {
+      index += 1;
+      const next = blocks[index];
+      if (next.type === 'dish') dishes.push(next);
+    }
+    rendered.push(
+      <ul className="assistant-dish-list" key={`dishes-${index}`}>
+        {dishes.map((dish, dishIndex) => (
+          <li className="assistant-dish-row" key={`${index}-${dishIndex}`}>
+            <span className="assistant-dish-name">{dish.name}</span>
+            <span className="assistant-dish-price">₹{dish.price}</span>
+            <span className="assistant-dish-spice">spice {dish.spice}/5</span>
+          </li>
+        ))}
+      </ul>,
+    );
+  }
+
+  return <div className="msg-assistant-text assistant-rich-text t-action">{rendered}</div>;
+}
 
 function makeId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -27,8 +106,10 @@ export default function GeniePage() {
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [preview, setPreview] = useState<OrderPreview | null>(null);
   const [highValueStep, setHighValueStep] = useState(false);
+  const [recentDishes, setRecentDishes] = useState<RecentDishOption[]>([]);
   const [activeTab, setActiveTab] = useState<'cart' | 'orders'>('cart');
   const [exitingDishIds, setExitingDishIds] = useState<string[]>([]);
+  const lastSeenCartRef = useRef<CartView | null>(null);
 
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -39,10 +120,11 @@ export default function GeniePage() {
   ]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [cartBusy, setCartBusy] = useState(false);
   const [agentMode, setAgentMode] = useState<'llm' | 'local' | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const endRef = useRef<HTMLDivElement | null>(null);
+  const messagesRef = useRef<HTMLDivElement | null>(null);
 
   const refreshState = async (tok?: string) => {
     const [p, c, o] = await Promise.all([
@@ -52,6 +134,7 @@ export default function GeniePage() {
     ]);
     setProfile(p);
     setCart(c);
+    lastSeenCartRef.current = c;
     setOrders(o);
   };
 
@@ -68,10 +151,12 @@ export default function GeniePage() {
   }, []);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = messagesRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages, busy]);
 
-  const sendMessage = async (textOverride?: string) => {
+  const sendMessage = async (textOverride?: string, choice?: { action: 'use_new' | 'keep_old'; change: NonNullable<ChatMessage['cartChoice']> }) => {
     const text = (textOverride ?? input).trim();
     if (!text || !token || busy) return;
     setInput('');
@@ -82,6 +167,7 @@ export default function GeniePage() {
     const pendingMsg: ChatMessage = { id: assistantId, role: 'assistant', text: '', traces: [] };
     const history = [...messages, userMsg];
     setMessages([...history, pendingMsg]);
+    let turnCart = cart;
 
     try {
       const res = await fetch('/api/chat', {
@@ -97,6 +183,10 @@ export default function GeniePage() {
           pendingPreview: preview,
           highValueAcknowledged: highValueStep,
           lastOrderId: orders[0]?.orderId ?? null,
+          recentDishes,
+          lastSeenCart: lastSeenCartRef.current,
+          cartChoice: choice?.action ?? null,
+          cartChoiceDiff: choice?.change ?? null,
         }),
       });
 
@@ -145,7 +235,12 @@ export default function GeniePage() {
               ),
             );
           } else if (payload.type === 'cart') {
-            setCart(payload.cart as CartView);
+            turnCart = payload.cart as CartView;
+            setCart(turnCart);
+          } else if (payload.type === 'cartChoice') {
+            setMessages(prev => prev.map(m => m.id === assistantId ? { ...m, cartChoice: payload.change } : m));
+          } else if (payload.type === 'recentDishes' && Array.isArray(payload.dishes)) {
+            setRecentDishes(payload.dishes as RecentDishOption[]);
           } else if (payload.type === 'preview') {
             setPreview(payload.preview as OrderPreview | null);
             setHighValueStep(false);
@@ -164,6 +259,7 @@ export default function GeniePage() {
           }
         }
       }
+      lastSeenCartRef.current = turnCart;
     } catch (err: any) {
       setMessages(prev =>
         prev.map(m =>
@@ -176,7 +272,10 @@ export default function GeniePage() {
   };
 
   const updateQty = async (dishId: string, nextQty: number) => {
-    if (!token) return;
+    if (!token || cartBusy) return;
+    setCartBusy(true);
+    setPreview(null);
+    setHighValueStep(false);
     if (nextQty <= 0) setExitingDishIds(ids => [...ids, dishId]);
     try {
       const updated = await apiFetch<CartView>(
@@ -187,19 +286,20 @@ export default function GeniePage() {
       if (nextQty <= 0) await new Promise(resolve => window.setTimeout(resolve, 220));
       setCart(updated);
       setExitingDishIds(ids => ids.filter(id => id !== dishId));
-      setPreview(null);
-      setHighValueStep(false);
     } catch (err: any) {
       setExitingDishIds(ids => ids.filter(id => id !== dishId));
       setMessages(prev => [
         ...prev,
         { id: makeId(), role: 'assistant', text: `Could not update cart. ${err?.message ?? 'error'}` },
       ]);
+    } finally {
+      setCartBusy(false);
     }
   };
 
   const requestPreview = async () => {
-    if (!token) return;
+    if (!token || cartBusy) return;
+    setCartBusy(true);
     try {
       const p = await apiFetch<OrderPreview>('/api/orders/preview', { method: 'POST', body: '{}' }, token);
       setPreview(p);
@@ -210,11 +310,13 @@ export default function GeniePage() {
         ...prev,
         { id: makeId(), role: 'assistant', text: `Preview blocked. ${err?.message ?? 'error'}` },
       ]);
+    } finally {
+      setCartBusy(false);
     }
   };
 
   const confirmOrder = async () => {
-    if (!preview || !token) return;
+    if (!preview || !token || cartBusy) return;
     if (preview.highValue && !highValueStep) {
       setHighValueStep(true);
       setMessages(prev => [
@@ -284,7 +386,7 @@ export default function GeniePage() {
       <NavHeader mode="solid" />
       <div className="genie-grid">
         <section className="genie-chat-col" aria-label="Genie chat">
-          <div className="genie-messages">
+          <div className="genie-messages" ref={messagesRef}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
               <div className="t-eyebrow">
                 {profile.city} · {profile.diet}
@@ -316,13 +418,21 @@ export default function GeniePage() {
                 {msg.role === 'user' ? (
                   <div className="msg-bubble-user t-action">{msg.text}</div>
                 ) : (
-                  <div className="msg-assistant-text t-action">
-                    {msg.text || (busy ? 'Checking MCP tools...' : '')}
-                  </div>
+                  <>
+                    <AssistantReply
+                      text={msg.text || (busy ? 'Checking MCP tools...' : '')}
+                      isStreaming={busy && msg.id === messages[messages.length - 1]?.id}
+                    />
+                    {msg.cartChoice && (
+                      <div className="cart-choice-actions">
+                        <button type="button" className="pill-filled t-action" disabled={busy} onClick={() => sendMessage('Use new cart', { action: 'use_new', change: msg.cartChoice! })}>Use new cart</button>
+                        <button type="button" className="pill-outline t-action" disabled={busy} onClick={() => sendMessage(`Keep ${msg.cartChoice!.oldQty}`, { action: 'keep_old', change: msg.cartChoice! })}>Keep {msg.cartChoice.oldQty}</button>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             ))}
-            <div ref={endRef} />
           </div>
 
           <div className="genie-composer">
@@ -358,7 +468,7 @@ export default function GeniePage() {
                 placeholder="Ask for a dish, edit your cart, or reply yes to confirm"
                 disabled={busy}
               />
-              <button type="submit" className="pill-filled t-action" disabled={busy || !input.trim()}>
+              <button type="submit" className="pill-filled t-action" disabled={busy || cartBusy || !input.trim()}>
                 {busy ? '...' : 'Send'}
               </button>
             </form>
@@ -400,8 +510,9 @@ export default function GeniePage() {
                   </p>
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                  <div>
+                <div className={preview ? 'preview-paper' : undefined} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                  <div className="cart-matrix">
+                    <div className="cart-matrix-head">
                     <div className="t-eyebrow muted" style={{ marginBottom: 6 }}>
                       {preview ? 'ORDER PREVIEW' : 'CURRENT CART'}
                     </div>
@@ -411,12 +522,10 @@ export default function GeniePage() {
                         Estimated delivery {cart.etaMinutes} min · {profile.address}
                       </div>
                     )}
-                  </div>
-
-                  <div>
+                    </div>
                     {cart.items.map(item => (
                       <div key={item.dishId} className={`cart-line${exitingDishIds.includes(item.dishId) ? ' exiting' : ''}`}>
-                        <div>
+                        <div className="cart-line-copy">
                           <div style={{ fontSize: 16 }}>{item.name}</div>
                           <div className="muted" style={{ fontSize: 14 }}>
                             ₹{item.price} each
@@ -427,6 +536,7 @@ export default function GeniePage() {
                             type="button"
                             className="qty-btn"
                             aria-label={`Decrease ${item.name}`}
+                            disabled={cartBusy || busy}
                             onClick={() => updateQty(item.dishId, item.qty - 1)}
                           >
                             −
@@ -436,6 +546,7 @@ export default function GeniePage() {
                             type="button"
                             className="qty-btn"
                             aria-label={`Increase ${item.name}`}
+                            disabled={cartBusy || busy}
                             onClick={() => updateQty(item.dishId, item.qty + 1)}
                           >
                             +
@@ -460,7 +571,7 @@ export default function GeniePage() {
                   )}
 
                   {preview && preview.highValue && highValueStep && (
-                    <p className="t-action" style={{ margin: 0 }}>
+                    <p className="t-lead" style={{ margin: 0 }}>
                       Order total is ₹{preview.total}, above ₹2,000.{' '}
                       <span className="muted">
                         Confirm once more to place this high-value order.
@@ -470,7 +581,7 @@ export default function GeniePage() {
 
                   {preview ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                      <button type="button" className="pill-filled t-action" disabled={busy} onClick={confirmOrder}>
+                      <button type="button" className="pill-filled t-action" disabled={busy || cartBusy} onClick={confirmOrder}>
                         {preview.highValue && highValueStep
                           ? `Yes, place ₹${preview.total} order`
                           : 'Confirm order'}
@@ -478,6 +589,7 @@ export default function GeniePage() {
                       <button
                         type="button"
                         className="pill-outline t-action"
+                        disabled={cartBusy}
                         onClick={() => {
                           setPreview(null);
                           setHighValueStep(false);
@@ -487,7 +599,7 @@ export default function GeniePage() {
                       </button>
                     </div>
                   ) : (
-                    <button type="button" className="pill-filled t-action" onClick={requestPreview}>
+                    <button type="button" className="pill-filled t-action" disabled={cartBusy || busy} onClick={requestPreview}>
                       Preview order
                     </button>
                   )}
@@ -512,8 +624,8 @@ export default function GeniePage() {
               ) : (
                 orders.map(order => (
                   <div key={order.orderId} className="order-card">
-                    <div className="order-progress" data-status={order.status} aria-hidden="true"><span /></div>
                     <div className="t-eyebrow">{order.status.replaceAll('_', ' ')}</div>
+                    <OrderTimeline status={order.status} />
                     <div className="t-short-copy">{order.restaurantName}</div>
                     <div className="muted" style={{ fontSize: 14 }}>
                       ₹{order.total} · ETA {order.etaMinutes} min · {order.address}

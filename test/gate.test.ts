@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluatePlaceOrderGate } from '../web/src/lib/confirmationGate.ts';
+import { evaluatePlaceOrderGate, previewMatchesCart } from '../web/src/lib/confirmationGate.ts';
 
 test('human confirmation gate blocks without preview or yes', () => {
   const noPreview = evaluatePlaceOrderGate({
@@ -53,4 +53,46 @@ test('human confirmation gate requires two confirmations above INR 2,000', () =>
     requestedConfirmHighValue: true,
   });
   assert.deepEqual(secondStep, { allowed: true, confirmHighValue: true });
+});
+
+test('previewMatchesCart detects quantity, item, restaurant, or total edits made outside chat', () => {
+  const preview = {
+    confirmationId: 'id-3',
+    restaurantId: 'R001',
+    total: 343,
+    highValue: false,
+    items: [{ dishId: 'D0001', qty: 1, price: 343 }],
+  };
+  assert.equal(
+    previewMatchesCart(preview, {
+      restaurantId: 'R001',
+      total: 343,
+      items: [{ dishId: 'D0001', qty: 1, price: 343 }],
+    }),
+    true,
+  );
+  assert.equal(
+    previewMatchesCart(preview, {
+      restaurantId: 'R001',
+      total: 686,
+      items: [{ dishId: 'D0001', qty: 2, price: 343 }],
+    }),
+    false,
+  );
+  assert.equal(
+    previewMatchesCart(preview, {
+      restaurantId: 'R001',
+      total: 0,
+      items: [],
+    }),
+    false,
+  );
+  assert.equal(
+    previewMatchesCart(preview, {
+      restaurantId: 'R002',
+      total: 343,
+      items: [{ dishId: 'D0001', qty: 1, price: 343 }],
+    }),
+    false,
+  );
 });

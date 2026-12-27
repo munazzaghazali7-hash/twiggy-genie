@@ -350,5 +350,13 @@
     "profile": { "diet": "veg", "allergens": ["gluten"], "city": "Hyderabad", "budget": 500 },
     "prompt": "Order the highest rated gluten-free veg Healthy dish in Hyderabad",
     "expected": { "outcome": "ordered", "cuisine": "Healthy" }
+  },
+  {
+    "id": "INT-41",
+    "category": "filter",
+    "description": "Spicy search preserves exact budget and delivery filters and finds a result",
+    "profile": { "diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500 },
+    "prompt": "Something spicy under ₹350 in 45 minutes",
+    "expected": { "outcome": "search_results", "minResults": 1, "maxPrice": 350, "maxEta": 45, "minSpice": 3 }
   }
 ]

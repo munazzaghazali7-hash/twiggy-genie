@@ -132,6 +132,24 @@ export async function runLocalMcpPlanner(input: PlannerInput) {
     return;
   }
 
+  if (!pendingPreview && isExplicitYes(message)) {
+    const cart = await runTool('view_cart');
+    emit({ type: 'cart', cart: cart.data as CartView });
+    if (cart.data?.items?.length) {
+      const freshPreview = await runTool('preview_order');
+      if (freshPreview.isError) {
+        emit({ type: 'text', delta: `I could not preview your updated cart (${freshPreview.data?.error}). Adjust your cart and try again.` });
+        return;
+      }
+      emit({ type: 'preview', preview: freshPreview.data as OrderPreview });
+      emit({
+        type: 'text',
+        delta: `Your cart has been updated: ${freshPreview.data.items.map((i: any) => `${i.qty}× ${i.name}`).join(', ')} from ${freshPreview.data.restaurantName}, total ₹${freshPreview.data.total}, ETA ${freshPreview.data.etaMinutes} min to ${freshPreview.data.address}.${freshPreview.data.highValue ? ' This is above ₹2,000, so it will need a second confirmation.' : ''} Reply "yes" to confirm.`,
+      });
+      return;
+    }
+  }
+
   if (/\b(cancel)\b/.test(lower) && /\b(order|it)\b/.test(lower)) {
     const idMatch = message.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
     const targetId = idMatch?.[0] ?? lastOrderId;

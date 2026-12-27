@@ -1,258 +1,105 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowRight, NavHeader } from '@/components/NavHeader';
-import { RevealObserver, TypedDemo } from '@/components/GenieMotion';
+
+function Strands() {
+  return (
+    <svg className="strands" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 210H565C590 210 600 155 635 80C650 48 665 26 690 26H1440" fill="none" stroke="#e2553a" strokeWidth="2" />
+      <path d="M0 224H570C598 224 608 169 643 94C658 62 674 40 700 40H1440" fill="none" stroke="#4f533e" strokeWidth="2" />
+      <path d="M0 238H575C605 238 615 183 651 108C666 76 683 54 710 54H1440" fill="none" stroke="#669bbc" strokeWidth="2" />
+      <path d="M0 252H580C612 252 622 197 659 122C674 90 692 68 720 68H1440" fill="none" stroke="#f9a900" strokeWidth="2" />
+      <path d="M0 266H585C619 266 629 211 667 136C682 104 701 82 730 82H1440" fill="none" stroke="#35264f" strokeWidth="2" />
+    </svg>
+  );
+}
 
 export default function LandingPage() {
   return (
     <main>
-      <RevealObserver />
       <NavHeader mode="overlay" />
-
-      <section className="speed-stage" aria-label="Order with Genie">
-        <div className="speed-ribbons" aria-hidden="true">
-          <div
-            className="speed-band"
-            style={{ top: '12%', height: 68, background: 'rgba(255,255,255,0.68)', filter: 'blur(4px)' }}
-          />
-          <div
-            className="speed-band"
-            style={{ top: '26%', height: 22, background: 'rgba(255,255,255,0.88)', filter: 'blur(1px)' }}
-          />
-          <div
-            className="speed-band"
-            style={{ top: '34%', height: 84, background: 'rgba(205,206,222,0.75)', filter: 'blur(7px)' }}
-          />
-          <div
-            className="speed-band"
-            style={{ top: '48%', height: 34, background: 'rgba(255,240,102,0.3)', filter: 'blur(3px)' }}
-          />
-          <div
-            className="speed-band"
-            style={{ top: '57%', height: 76, background: 'rgba(255,255,255,0.72)', filter: 'blur(6px)' }}
-          />
-          <div
-            className="speed-band"
-            style={{ top: '72%', height: 18, background: 'rgba(155,158,184,0.45)', filter: 'blur(1px)' }}
-          />
-          <div
-            className="speed-band"
-            style={{ top: '79%', height: 62, background: 'rgba(255,255,255,0.5)', filter: 'blur(8px)' }}
-          />
-        </div>
-
-
-        <Link href="/genie" className="monumental-capsule t-action-display">
-          <span>Order with Genie</span>
-          <ArrowRight size={28} />
-        </Link>
-      </section>
-
-      <section className="rail chapter-pad" data-reveal>
-        <div className="measure">
-          <div className="t-eyebrow" style={{ marginBottom: 15 }}>
-            TWIGGY GENIE
-          </div>
-          <h1 className="t-lead" style={{ margin: 0 }}>
-            Dinner, said in one sentence.{' '}
-            <span className="muted">
-              Say what you want, check your cart, and confirm when it looks right.
-            </span>
-          </h1>
-          <div className="action-row">
-            <Link href="/auth?tab=signup" className="pill-filled t-action">
-              Sign up
-            </Link>
-            <Link href="/auth?tab=login" className="pill-outline t-action">
-              Log in
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="rail" style={{ paddingBottom: 100 }} data-reveal>
-        <div className="proof-grid">
-          <div>
-            <div className="proof-figure">
-              <span className="t-stat">120</span>
-              
-            </div>
-            <div className="t-stat-caption">restaurants across six cities</div>
-          </div>
-          <div>
-            <div className="proof-figure">
-              <span className="t-stat">3000</span>
-            </div>
-            <div className="t-stat-caption">dishes checked per profile</div>
-          </div>
-          <div>
-            <div className="proof-figure">
-              <span className="t-stat">9</span>
-              <span className="t-heading muted">mcp</span>
-            </div>
-            <div className="t-stat-caption">typed tools over streamable http</div>
-          </div>
-          <div>
-            <div className="proof-figure">
-              <span className="t-stat">0</span>
-            </div>
-            <div className="t-stat-caption">descriptions returned to agents</div>
-          </div>
-        </div>
-      </section>
-
-      <section className="triptych" aria-label="Capabilities" data-reveal>
-        <div className="triptych-panel ash">
-          <div className="t-eyebrow">GUARDRAILS</div>
-          <div>
-            <p className="t-short-copy" style={{ margin: 0 }}>
-              Rules live in code.{' '}
-              <span className="muted">
-                Allergens, diets, hours, spoken budgets, and ETA limits are enforced in transactions.
-              </span>
-            </p>
-            <div style={{ marginTop: 20 }}>
-              <Link href="/profile" className="pill-outline t-action">
-                Set profile
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        <div className="triptych-panel silver">
-          <div className="t-eyebrow">REMOTE MCP</div>
-          <div>
-            <p className="t-short-copy" style={{ margin: 0 }}>
-              One path for every client.{' '}
-              <span className="muted">
-                Genie uses the same bearer-authenticated /mcp endpoint as external assistants.
-              </span>
-            </p>
-            <div style={{ marginTop: 20 }}>
-              <Link href="/mcp" className="pill-outline t-action">
-                Connect MCP
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        <div className="triptych-panel mist">
-          <div className="t-eyebrow">ORDER SAFETY</div>
-          <div>
-            <p className="t-short-copy" style={{ margin: 0 }}>
-              Preview before placing.{' '}
-              <span className="muted">
-                Single-use confirmations expire in five minutes. Totals above ₹2,000 ask twice.
-              </span>
-            </p>
-            <div style={{ marginTop: 20 }}>
-              <Link href="/genie" className="pill-outline t-action">
-                Open Genie
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="rail chapter-pad" data-reveal>
-        <div className="t-eyebrow" style={{ marginBottom: 15 }}>
-          MULTI-TURN
-        </div>
-        <p className="t-wide" style={{ margin: 0 }}>
-          Ask naturally, edit in place, confirm once.{' '}
-          <span className="muted">
-            When nothing matches your diet and allergens, Genie says so plainly and offers another cuisine.
-          </span>
-        </p>
-        <div className="action-row">
-          <Link href="/genie" className="pill-filled t-action">
-            Start chatting
-          </Link>
-          <Link href="/mcp" className="pill-outline t-action">
-            View tools
-          </Link>
-        </div>
-      </section>
-
-      <section className="black-stage" data-reveal>
-        <div className="black-stage-inner">
-          <div className="t-eyebrow" style={{ marginBottom: 15 }}>
-            LIVE TRACE
-          </div>
-          <p className="t-action-display" style={{ margin: 0 }}>
-            Every tool call stays visible.{' '}
-            <span className="muted-reverse">
-              See what Genie searched, filtered, and verified before you say yes.
-            </span>
+      <section className="hero warm-frame" aria-labelledby="hero-title">
+        <div className="hero-copy">
+          <h1 className="hero-title" id="hero-title">Order food in one sentence.</h1>
+          <p className="hero-lead">
+            Say what you want. Genie checks restaurants against your diet and allergens, shows the cart, then waits for your yes.
           </p>
           <div className="action-row">
-            <Link href="/genie" className="pill-filled inverse t-action">
-              Try Genie
-            </Link>
-            <Link href="/auth?tab=signup" className="pill-outline inverse t-action">
-              Create account
-            </Link>
+            <Link href="/genie" className="pill-filled">Try Genie <ArrowRight size={16} /></Link>
+            <a href="#sample" className="pill-outline">See how it works</a>
           </div>
         </div>
 
-        <div className="slab-preview" aria-hidden="true">
-          <div className="slab-screen">
-            <div style={{ padding: 36, display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <div className="t-eyebrow muted">CHAT</div>
-              <div className="t-action" style={{ background: '#f5f5f5', padding: '12px 16px', borderRadius: 16, alignSelf: 'flex-end' }}>
-                <TypedDemo />
+        <div className="hero-stage" id="sample" aria-label="Sample Genie exchange">
+          <div className="hero-stage-label">A live order, in three steps</div>
+          <div className="specimen-stack">
+            <div className="specimen-back one" aria-hidden="true" />
+            <div className="specimen-back two" aria-hidden="true" />
+            <article className="specimen-card">
+              <div className="specimen-mark"><span>Genie · Request</span><span>01</span></div>
+              <p className="specimen-request">“Something spicy under ₹350, no peanuts.”</p>
+              <div className="specimen-readout">
+                <span>SEARCH_RESTAURANTS · 4 SAFE MATCHES</span>
+                <span>GET_MENU · DIET + ALLERGEN CHECK</span>
+                <span>PREVIEW_ORDER · ₹343 · ETA 24 MIN</span>
               </div>
-              <div style={{ borderLeft: '1px solid #cccccc', paddingLeft: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <span className="t-eyebrow" style={{ fontSize: 14 }}>
-                  SEARCH_RESTAURANTS <span className="muted">4 safe matches</span>
-                </span>
-                <span className="t-eyebrow" style={{ fontSize: 14 }}>
-                  PREVIEW_ORDER <span className="muted">₹343 · ETA 24 min</span>
-                </span>
+              <div className="specimen-preview">
+                <span>1× Mysore Masala Dosa</span>
+                <strong>₹343</strong>
               </div>
-              <div className="t-action">
-                Added 1× Mysore Masala Dosa from Chaat Hub 1. Total ₹343, ETA 24 min. Say yes to confirm.
+              <div className="specimen-preview" style={{ marginTop: 5, color: 'var(--color-ink-muted)' }}>
+                <span>Chaat Hub 1 · ETA 24 min</span>
+                <span>Preview</span>
               </div>
-            </div>
-            <div style={{ background: '#f9f9f9', padding: 36, borderLeft: '1px solid #e8e8e8' }}>
-              <div className="t-eyebrow muted" style={{ marginBottom: 16 }}>PREVIEW</div>
-              <div className="t-short-copy">1× Mysore Masala Dosa</div>
-              <div className="muted" style={{ marginTop: 6 }}>₹343 · 24 min ETA</div>
-              <div style={{ display: 'flex', gap: 10, marginTop: 24 }}>
-                <span className="pill-filled t-utility">Confirm order</span>
-                <span className="pill-outline t-utility">Edit cart</span>
-              </div>
-            </div>
+            </article>
+          </div>
+          <div className="specimen-hint">The order waits for your confirmation</div>
+        </div>
+      </section>
+
+      <section className="paper-section chapter-pad">
+        <div className="rail">
+          <div className="proof-grid" aria-label="Twiggy Genie checks">
+            <div><div className="proof-figure"><span className="t-stat">120</span></div><div className="t-stat-caption">restaurants across six cities</div></div>
+            <div><div className="proof-figure"><span className="t-stat">3,000</span></div><div className="t-stat-caption">dishes checked per profile</div></div>
+            <div><div className="proof-figure"><span className="t-stat">9</span></div><div className="t-stat-caption">typed MCP tools</div></div>
+            <div><div className="proof-figure"><span className="t-stat">0</span></div><div className="t-stat-caption">restaurant descriptions returned</div></div>
           </div>
         </div>
       </section>
 
-      <section className="closing-rail" data-reveal>
-        <Link href="/mcp" className="closing-tile gray">
-          <span className="t-eyebrow">INTEGRATION</span>
-          <div className="closing-tile-bottom">
-            <span className="t-action-display">Connect via MCP</span>
-            <ArrowRight size={28} />
-          </div>
-        </Link>
-
-        <Link href="/genie" className="closing-tile lemon">
-          <span className="t-eyebrow">GENIE</span>
-          <div className="closing-tile-bottom">
-            <span className="t-action-display">Open Genie</span>
-            <ArrowRight size={28} />
-          </div>
-        </Link>
+      <section className="paper-section" aria-label="How Genie works">
+        <div className="triptych rail">
+          <article className="triptych-panel ash">
+            <div className="t-eyebrow">Diet and allergens</div>
+            <div><p className="t-short-copy" style={{ margin: 0 }}>Rules run in code.</p><p className="muted">A blocked ingredient cannot enter the cart.</p><Link href="/profile" className="pill-outline">Set your profile</Link></div>
+          </article>
+          <article className="triptych-panel silver">
+            <div className="t-eyebrow">Remote MCP</div>
+            <div><p className="t-short-copy" style={{ margin: 0 }}>One path for every client.</p><p className="muted">Genie and outside assistants use the same authenticated tools.</p><Link href="/mcp" className="pill-outline">View MCP setup</Link></div>
+          </article>
+          <article className="triptych-panel mist">
+            <div className="t-eyebrow">Order safety</div>
+            <div><p className="t-short-copy" style={{ margin: 0 }}>Preview before placing.</p><p className="muted">The order waits for your confirmation. High-value orders ask twice.</p><Link href="/genie" className="pill-outline">Open Genie</Link></div>
+          </article>
+        </div>
       </section>
 
-      <footer className="footer-strip t-footer">
-        <div>twiggy genie · 2026</div>
-        <div className="footer-links">
-          <Link href="/genie">Genie</Link>
-          <Link href="/mcp">MCP</Link>
-          <Link href="/profile">Profile</Link>
-          <Link href="/auth">Account</Link>
+      <section className="closing-band">
+        <h2 className="closing-title">Say what you want.</h2>
+        <p className="closing-lead">Check the restaurant, cart and delivery details. Confirm when they look right.</p>
+        <div className="action-row" style={{ justifyContent: 'center' }}>
+          <Link href="/genie" className="pill-filled">Try Genie <ArrowRight size={16} /></Link>
+          <Link href="/auth?tab=signup" className="pill-outline">Create a profile</Link>
         </div>
-        <div className="muted">Remote MCP · Postgres</div>
+        <Strands />
+      </section>
+
+      <footer className="dark-footer">
+        <div><Image src="/twiggy-logo-dark.svg" width={105} height={32} alt="Twiggy" /><p className="muted-reverse">Food ordering with visible checks and a human confirmation.</p></div>
+        <div className="t-eyebrow">Genie</div><div><Link href="/genie">Chat and order</Link></div>
+        <div><Link href="/mcp">MCP setup</Link></div><div><Link href="/profile">Profile</Link></div>
+        <div><Link href="/auth">Account</Link></div>
       </footer>
     </main>
   );

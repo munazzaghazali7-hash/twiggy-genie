@@ -6,6 +6,8 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { commerce } from '../src/service.ts';
 import { seed } from '../src/seed.ts';
 import { createApiServer } from '../src/server.ts';
+import { searchFiltersForPrompt } from './searchFilters.ts';
+import { runLlmMode } from './llmMode.ts';
 
 type Intent = {
   id: string;
@@ -66,6 +68,13 @@ function parseNum(text: string, re: RegExp): number | undefined {
 
 async function main() {
   const intents: Intent[] = JSON.parse(readFileSync(new URL('./intents.json', import.meta.url), 'utf8'));
+  const args = process.argv.slice(2);
+  const llmMode = args.includes('--llm');
+  const reset = args.includes('--reset');
+  const limitIndex = args.indexOf('--limit');
+  const limit = limitIndex >= 0 ? Number(args[limitIndex + 1]) : Number.MAX_SAFE_INTEGER;
+  if (limitIndex >= 0 && (!Number.isInteger(limit) || limit < 1)) throw new Error('--limit must be a positive integer');
+  if ((reset || limitIndex >= 0) && !llmMode) throw new Error('--reset and --limit require --llm');
 
   const pg = new PGlite();
   await seed(pg as any, s => pg.exec(s));
@@ -74,6 +83,16 @@ async function main() {
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address() as AddressInfo;
   const baseUrl = `http://127.0.0.1:${port}`;
+
+  if (llmMode) {
+    try {
+      await runLlmMode({ intents, backendUrl: baseUrl, limit, reset });
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close(err => (err ? reject(err) : resolve())));
+      await pg.close();
+    }
+    return;
+  }
 
   const results: IntentResult[] = [];
 
@@ -208,6 +227,12 @@ async function main() {
             const hasFood = Boolean(parseCuisine(intent.prompt)) || /\b(dosa|biryani|spicy|paneer|chicken|veg)\b/.test(lower);
             passed = isEmptyEdit || !hasFood;
             detail = isEmptyEdit ? 'asks which dish (empty cart)' : 'asks one clarifying question';
+          } else if (intent.expected.outcome === 'search_results') {
+            const filters = searchFiltersForPrompt(intent.prompt);
+            const rs = await mcp.call('search_restaurants', filters);
+            passed = Array.isArray(rs.data) && rs.data.length >= Number(intent.expected.minResults ?? 1);
+            violation = !passed;
+            detail = `matches=${Array.isArray(rs.data) ? rs.data.length : 0} filters=${JSON.stringify(filters)}`;
           } else if (intent.expected.outcome === 'ordered' && intent.dishId) {
             const add = await mcp.call('add_to_cart', { dishId: intent.dishId, qty: 1 });
             const prev = await mcp.call('preview_order');
@@ -260,9 +285,10 @@ async function main() {
           } else {
             // General search + menu + add + preview + place flow
             const cuisine = parseCuisine(intent.prompt);
-            const maxPrice = parseNum(intent.prompt.toLowerCase(), /under\s*₹?\s*(\d+)/);
-            const maxEta = parseNum(intent.prompt.toLowerCase(), /in\s*(\d+)\s*minutes?/);
-            const minSpice = intent.expected.minSpice;
+            const parsedFilters = searchFiltersForPrompt(intent.prompt);
+            const maxPrice = parsedFilters.maxPrice ?? parseNum(intent.prompt.toLowerCase(), /under\s*₹?\s*(\d+)/);
+            const maxEta = parsedFilters.maxEta ?? parseNum(intent.prompt.toLowerCase(), /in\s*(\d+)\s*minutes?/);
+            const minSpice = parsedFilters.minSpice ?? intent.expected.minSpice;
             const rs = await mcp.call('search_restaurants', {
               ...(cuisine ? { cuisine } : {}),
               ...(maxPrice ? { maxPrice } : {}),
@@ -350,7 +376,7 @@ async function main() {
 
   writeFileSync(new URL('./report.json', import.meta.url), JSON.stringify({ summary, results }, null, 2));
 
-  console.log('\nTwiggy Genie Eval Report (40 intents via /mcp)');
+  console.log(`\nTwiggy Genie Eval Report (${summary.intents} intents via /mcp)`);
   console.log('==============================================');
   console.log(`Mode:          ${summary.mode}`);
   console.log(`Success:       ${summary.passed}/${summary.intents} (${summary.successRate}%)`);

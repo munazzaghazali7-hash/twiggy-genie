@@ -1,17 +1,17 @@
-# Twiggy Genie — speed in soft focus
+# Twiggy Genie — instruments on paper
 
 ## Overview
 
-A bright, low-density style for food ordering that people use in the real world. White, black and stepped grays give way to a flash of lemon or the cool blue of a cinematic scene. Regular grotesk type reads like speech, with small mono labels and oversized product photography or renders giving each chapter its own scale.
+A warm, light technical editorial style for products that need to demonstrate what they do before asking for trust. Tightly set grotesk headlines and occasional mono readouts sit on ivory and oat, with wine accents and an espresso finish. The page breathes between sections, but the demonstrations, comparisons and diagrams have the compact detail of an instrument panel.
 
 ### Essentials
 
-- Let the action be the opening headline: a single white capsule, 173px tall at desktop, floats at the center of a 480px full-bleed scene of pale lateral speed streaks.
-- Change the tone, not the typography, mid-sentence: a short black assertion runs directly into a gray continuation at the same weight 400 and size, typically 42–48px, with a 14px uppercase mono cue above.
-- Make proof read from across the room: set naked 120px figures on white, with 42px suffixes sharing their baseline and lowercase 18px captions underneath.
-- Treat the product as a prop on a set: overlap and crop near-full-width close-ups at opposing angles, then reprise the product against a black stage. With no physical object, mount the product view on a simple dark beveled slab.
-- Keep the page mostly black, white and gray; confine lemon to the small utility pill and one of the two broad closing tiles. Both 300px tiles put a tiny label at the top and a 36px arrow action at the bottom.
-- Use two distinct scales of soft action: everyday conversion is a 44px filled or outlined pill, while the headline-sized utility capsule gets 65px of vertical padding.
+- Set the promise like a tightly locked two-line print headline: 87.8px at desktop, weight 500, 0.96 line height and −0.05em tracking. Use the same dark brown across the whole sentence; the emphasis comes from the line break, not a second color.
+- The first screen pairs a proposition with a working object: two 604px columns with a 24px seam at 1440px. Give the object a recessed oat stage and overlapping cream specimen cards. For Twiggy the object is a real Genie exchange: a sample request, its tool-call readout and the order preview, stacked on the specimen card in place of the cloudy disc and play control.
+- Conversion controls look like small printed labels: 46px tall with 4px corners, wine fill on the primary and a transparent hairline on the neighbor. Reserve circles for playback, not conversion.
+- Color comes in concentrated exhibits, not in the layout chrome: let ivory and oat occupy most of the scroll; concentrate wine, olive and plum in the demo fan or proof covers, with 1px rules defining the surrounding quiet space.
+- Give proof a typographic centerpiece: use a 63.4px figure in a ruled tile or an 86.4px vermilion figure beside a quote. Pair it with a short interpretation and attribution; if there are no outcome numbers yet, elevate a verifiable specification or tested limit instead.
+- End the argument at a bigger scale than it began: a 100.8px centered closing line above five fine parallel tracks that bend upward across the full width. The tracks work as plain SVG without any custom media; espresso below makes a hard stop.
 
 ## Colors
 
@@ -19,617 +19,595 @@ A bright, low-density style for food ordering that people use in the real world.
 
 | Name | Value | Token | Roles | Use |
 | --- | --- | --- | --- | --- |
-| Lemon | `#fff066` | `--color-lemon` | surface, action | High-priority utility and the right closing tile. |
-| Lilac silver | `#bfc0d2` | `--color-cover-lavender` | background | Backing color under the lateral speed scene. |
+| Wine | `#6c2a2d` | `--color-wine` | action, surface | Primary conversion control and selected media covers. |
+| Berry focus | `#a6303f` | `--color-focus` | border | Keyboard ring on light paper. |
+| Deep wine | `#4a1419` | `--color-deep-wine` | action, surface | Primary hover and monumental credential cover. |
+| Espresso | `#241210` | `--color-espresso` | background, surface | Dark footer and code panel. |
+| Ivory paper | `#f9f7f0` | `--color-paper` | background, surface, text | Default canvas, pale proof tiles, play discs, reverse button text. |
+
+### Accent
+
+| Name | Value | Token | Roles | Use |
+| --- | --- | --- | --- | --- |
+| Vermilion | `#e2553a` | `--color-signal-red` | text, accent | Single headline metric or small category mark. |
+| Plum | `#35264f` | `--color-plum` | surface | One dark backing in the sample fan. |
+| Olive | `#4f533e` | `--color-olive` | surface | Counterpoint to wine on the demo covers. |
 
 ### Neutral
 
 | Name | Value | Token | Roles | Use |
 | --- | --- | --- | --- | --- |
-| Black | `#000000` | `--color-ink` | text, background, action | Primary text, filled pills and black product stage. |
-| Outline on dark | `#333333` | `--color-dark-edge` | border | 20% white over black for inverse outline pills. |
-| Grayed ink | `#595959` | `--color-muted-ink` | text | 45% black over white; extended sentence or lowercase metric caption, meeting WCAG AA for normal text on the specified pale surfaces. |
-| Grayed white | `#999999` | `--color-muted-reverse` | text | 60% white over black; inverse continuation and secondary copy on dark media. |
-| Outline on white | `#cccccc` | `--color-light-edge` | border | 20% black over white for outline pills; allow the edge to composite on other light fills. |
-| Service ash | `#e1e1e1` | `--color-service-gray` | surface | First panel in the light service triptych. |
-| Closing gray | `#e8e8e8` | `--color-tile-gray` | surface | Left tile of the paired closing links. |
-| Service silver | `#ebebeb` | `--color-service-silver` | surface | Middle panel in the light service triptych. |
-| Service mist | `#f5f5f5` | `--color-service-mist` | surface, action | Last panel in the light triptych; also the large standalone closing capsule. |
-| White | `#ffffff` | `--color-white` | text, background, action | Main canvas, reverse text, hero capsule and inverse pills. |
+| Coffee ink | `#221512` | `--color-ink` | text, border, link | Default headings, link strokes and strong dividers. |
+| Soft coffee | `#5a504c` | `--color-ink-muted` | text | Supporting text: 74% coffee ink over ivory; use the alpha recipe to follow changes of paper. |
+| Panel outline | `#cac5bf` | `--color-panel-rule` | border | 22% coffee ink over ivory; outlines and shared cell seams. |
+| Paper seam | `#dfdcd5` | `--color-paper-rule` | border | 12% coffee ink over ivory; thin band and row separators. |
+| Parchment | `#f3ebdc` | `--color-parchment` | background, surface | Testimonial band and warm backing for product diagrams. |
+| Oat paper | `#f3f0e6` | `--color-oat` | background, surface | Stage well, alternating evidence bands and panel bases. |
+| Warm reverse ink | `#f6f3e8` | `--color-reverse-ink` | text | Text on wine and espresso; reduce to 78% for secondary lines and 64% for marginal text. |
+| Closing cream | `#f9f3e5` | `--color-cream` | background | Warmer full-width closing canvas. |
+| Fog | `#f6f6f1` | `--color-fog` | surface, background | Specimen card face; also broad alternating bands and pale sitemap in the white editorial variants. |
+| White | `#ffffff` | `--color-white` | background, surface | White editorial canvas and catalog cards; also the play disc in the specimen card. |
 
 ### Page-type variants
 
 | Only for | Name | Value | Token | Roles | Use |
 | --- | --- | --- | --- | --- | --- |
-| pricing comparisons | Enterprise yellow | `#f8df00` | `--color-pricing-strong` | surface | Saturated right pricing panel. |
-| pricing comparisons | Subscription yellow | `#fff8b2` | `--color-pricing-pale` | surface | Pale left pricing panel. |
-| company service overviews | Light petrol | `#3a4d5a` | `--color-petrol-light` | surface | Last panel in the dark triptych. |
-| company service overviews | Mid petrol | `#2b3d47` | `--color-petrol-mid` | surface | Middle panel in the dark triptych. |
-| company service overviews | Deep petrol | `#1d2d35` | `--color-petrol-deep` | surface | First panel in the dark triptych. |
-| company split chapters | Company orange | `#f47500` | `--color-company-link` | link | Inline arrow links in split text-and-media chapters. |
-| customer case cards | Case red | `#e4111e` | `--color-case-red` | surface | Saturated red ground for white marks. |
-| customer case cards | Case peach | `#f1c1b3` | `--color-case-peach` | surface | Peach ground for black marks. |
-| customer case cards | Case pink | `#fbe1e6` | `--color-case-pink` | surface | Pale pink ground for black marks. |
-| customer case cards | Case slate | `#202a36` | `--color-case-slate` | surface | Deep blue-gray ground for a white customer mark. |
-| standalone reports | Report near-black | `#0a0a0a` | `--color-report-ink` | text, border, action | Type, section rules, form action and target block. |
-| standalone reports | Report gray | `#6b6b6b` | `--color-report-secondary` | text | Units, labels, notes and secondary prose. |
-| standalone reports | Report faint gray | `#9a9a9a` | `--color-report-faint` | text | Quiet masthead-style footer notes and metadata on the terminal dark year cell. |
-| standalone reports | Report internal rule | `#d9d9d9` | `--color-report-rule` | border | Fine divisions within tables, metadata and form rows. |
-| integration directories | Logo grid rule | `#f3f3f3` | `--color-logo-rule` | border | Hairlines separating white square logo cells. |
-| standalone reports | Warm report paper | `#f4f4f2` | `--color-report-paper` | background, surface | Alternating editorial bands behind results and trajectory. |
-| partner and company chapters | Chalk | `#f9f9f9` | `--color-chalk` | surface, background | The text half of a split chapter and the ground behind partner cases. |
-| standalone reports | Favorable change green | `#1f6b3a` | `--color-report-green` | text | Small positive outcome deltas, including favorable decreases. |
+| white editorial pages | Amber | `#f9a900` | `--color-amber` | action | Compact header conversion button and white solution-page closing action. |
+| product walkthroughs and solution index metrics | Burnt orange | `#d8441f` | `--color-burnt-orange` | text, background, border | Chapter counters, diagram markers and one inverted full-width improvement chapter. |
+| product walkthrough demonstrations | Dossier blue | `#669bbc` | `--color-blue-stage` | surface | Grained backing of the phone exhibit, not the color of the page itself. |
+| product walkthrough openings | Petrol navy | `#003049` | `--color-navy` | text, action | Headline and actions over the illustrated horizon. |
+| product walkthrough openings | Dusk cream | `#f4edda` | `--color-sky` | background | Upper field behind the technical landscape. |
+| white editorial pages | Charcoal | `#151515` | `--color-charcoal` | text, action, border | Black text and neutral filled actions outside the warm theme. |
+| white editorial pages | Editorial gray | `#737373` | `--color-charcoal-muted` | text | 60% charcoal over white for supporting copy. |
+| white editorial pages and specimen card edges | Editorial outline | `#d0d0d0` | `--color-charcoal-rule` | border | 20% charcoal over white around panels and rows. |
+| solution pages | Tile seam | `#e5e4dc` | `--color-tile-seam` | border | Internal divisions of logo and badge trays. |
 
 ## Typography
 
-- **Unica77 LL TT** — Marketing headlines, prose, actions and numerals. A compact neo-grotesk with an even, upright texture; regular weight does nearly all the work. If unavailable, use **Inter**. Start at 400 and compare line breaks on long, tightly tracked statements. Font stack: "Unica77 LL TT", "Inter", system-ui, -apple-system, sans-serif.
-- **Unica77 Mono** — Section cues, tile labels and editorial categories. Plain mechanical mono with lightly opened capitals. If unavailable, use **IBM Plex Mono**. Font stack: "Unica77 Mono", "IBM Plex Mono", system-ui, -apple-system, sans-serif.
-- **Helvetica Neue** (only for standalone reports) — Editorial heads, explanatory text, units and data. Compact neo-grotesk, with much tighter leading and a medium weight for display. If unavailable, use **Inter**. Font stack: "Helvetica Neue", "Inter", Helvetica, Arial, sans-serif.
-- **IBM Plex Mono** (only for standalone reports) — Numbered chapters, masthead, data annotations and form labels. Technical mono, set widely enough to read as metadata rather than body. Font stack: "IBM Plex Mono", ui-monospace, Menlo, monospace.
+- **soehne** — Display, prose, navigation and compact controls. A compact neo-grotesk with steady x-height, blunt forms and little flourish; the dark display feel comes as much from tracking as from weight. If unavailable, use **Inter**. Use weights 300–800 and preserve tight display tracking; adjust wraps to keep phrases intact. Font stack: "soehne", "soehne Fallback", soehneAux, "soehneAux Fallback", Söhne, Inter, system-ui, -apple-system, sans-serif.
+- **v7Mono** (only for media and technical readouts) — Timing, comparison readouts and endpoint metadata. Crisp, even-width readout with tabular rhythm. If unavailable, use **IBM Plex Mono**. Font stack: "v7Mono", "IBM Plex Mono", "v7Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace.
+- **SF Mono** (only for developer exhibits) — Code specimen and its line numbers. Compact fixed-width coding face. If unavailable, use **JetBrains Mono**. Font stack: "SF Mono", "Fira Code", "JetBrains Mono", monospace.
 
 | Recipe | Font | Weight | Size | Line height | Tracking | Scales with viewport | Use |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| stat | Unica77 LL TT | 400 | 120px | 1.1 | -0.02em | fixed | The uninterrupted figure in a proof row. |
-| wide-statement | Unica77 LL TT | 400 | 60px | 1.2 | -0.02em | fixed | Wide, high-impact text-only bridge; also a company proof introduction. |
-| lead | Unica77 LL TT | 400 | 48px | 1.2 | -0.02em | fixed | Main promise and equally sized continuation in product or photo openings. |
-| heading | Unica77 LL TT | 400 | 42px | 1.2 | -0.02em | fixed | Default chapter heading, also the small baseline suffix of a proof figure. |
-| action-display | Unica77 LL TT | 400 | 36px | 1.2 | -0.02em | fixed | Monumental action label, closing-tile title and narrow inverse stage heading. |
-| short-copy | Unica77 LL TT | 400 | 24px | 1.2 | normal | fixed | Service tile prose, small feature statements and news titles. |
-| action | Unica77 LL TT | 400 | 18px | 1.2 | normal | fixed | Standard conversion pills, pricing checklist and selected inline links. |
-| stat-caption | Unica77 LL TT | 400 | 18px | 1.2 | normal, lowercase | fixed | Unit meaning or qualification directly below the figure, in muted ink. |
-| footer-link | Unica77 LL TT | 400 | 16px | 1.125 | normal | fixed | Marketing footer links and sign-off. |
-| utility | Unica77 LL TT | 400 | 16px | 1.13 | normal | fixed | Small right-side pills in the marketing header. |
-| nav-label | Unica77 LL TT | 400 | 14px | 1.29 | normal | fixed | Opening overlay navigation names and their short descriptors. |
-| eyebrow | Unica77 Mono | 400 | 14px | 1.2 | 0.03em, uppercase | fixed | Category above the main statement or in the top-left corner of a tile. |
+| closing-display | soehne | 500 | 100.8px | 0.96 | -0.05em | size clamp(50px, 7vw, 104px) | Centered final promise, larger than the opener. |
+| display | soehne | 500 | 87.8px | 0.96 | -0.05em | size clamp(48px,6.1vw,88px) | Opening promise. |
+| quote-stat | soehne | 500 | 86.4px | 1 | -0.05em | size clamp(56px, 6vw, 88px) | Single contrasting number alongside a testimonial. |
+| tile-stat | soehne | 500 | 63.4px | 0.95 | -0.05em | size clamp(40px, 4.4vw, 64px) | Primary number inside a proof tile. |
+| section-heading | soehne | 500 | 58px | 1.02 | -0.04em | size clamp(34px, 4.1vw, 58px) | Section lead and stacked three-line outcome claim. |
+| quote | soehne | 500 | 37.4px | 1.15 | -0.04em | fixed | Editorial quotation on parchment. |
+| module-title | soehne | 500 | 24px | 1.2 | -0.025em | size clamp(20px, 1.7vw, 24px) | Feature tabs and ruled row titles. |
+| lead | soehne | 400 | 23px | 1.42 | -0.018em | size clamp(19px, 1.6vw, 23px) | Hero and section supporting paragraphs. |
+| specimen-title | soehne | 400 | 20px | 1.15 | -0.02em | fixed | Centered title under the cloudy disc. |
+| small-title | soehne | 500 | 18px | 1.3 | -0.015em | fixed | Compact listening-card title, FAQ question, and logo strip lead. |
+| body | soehne | 400 | 17px | 1.6 | -0.008em | fixed | Descriptions under feature or card titles. |
+| specimen-hint | soehne | 400 | 16px | 1.2 | normal | fixed | Muted cursor-prefixed instruction, outside the card. |
+| button | soehne | 500 | 15px | 1.4 | -0.01em | fixed | Filled and outlined warm CTA pair. |
+| reference-link | soehne | 500 | 15px | 1.4 | -0.021em | fixed | Ruled detail and methodology links. |
+| nav-label | soehne | 500 | 14px | 1.5 | -0.005em | fixed | Warm header links. |
+| caption | soehne | 400 | 14px | 1.5 | -0.005em | fixed | Methodology notes, metric interpretations and dark footer links. |
+| eyebrow | soehne | 500 | 13px | 1.3 | 0.08em, uppercase | fixed | Small verb above a feature selector title. |
 
 ### Page-type variants
 
 | Only for | Recipe | Font | Weight | Size | Line height | Tracking | Scales with viewport | Use |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| standalone reports | report-display | Helvetica Neue | 500 | 104px | 0.92 | -0.04em | size clamp(40px, 8.2vw, 104px) | Multi-line editorial masthead. |
-| standalone reports | report-stat | Helvetica Neue | 500 | 80px | 0.9 | -0.035em | fixed | Primary figures in the ruled results row. |
-| standalone reports | report-year-value | Helvetica Neue | 500 | 52px | 0.92 | -0.03em | size clamp(28px, 4vw, 52px) | Year-strip figures and terminal goal statement. |
-| standalone reports | report-heading | Helvetica Neue | 500 | 46px | 1.02 | -0.03em | size clamp(28px, 4vw, 46px) | Short, narrowly wrapped editorial chapter heads. |
-| split chapters | chapter-copy | Unica77 LL TT | 400 | 28px | 1.2 | -0.01em | fixed | Long story text or short product description in a half-width panel. |
-| standalone reports | report-lede | Helvetica Neue | 400 | 23px | 1.4 | -0.005em | size clamp(17px, 2.1vw, 23px) | Opening paragraph with muted continuation after a dash. |
-| standalone reports | report-section-index | IBM Plex Mono | 400 | 11px | 1.5 | 0.18em, uppercase | fixed | Numbered chapter cue with leading solid dot. |
-| standalone reports | report-metric-label | IBM Plex Mono | 400 | 11px | 1.5 | 0.15em, uppercase | fixed | Indented neither as a badge nor a legend: place immediately under the figure. |
-| standalone reports | report-figure-caption | IBM Plex Mono | 400 | 11px | 1.5 | 0.13em, uppercase | fixed | Above-figure editorial legend with a dark Figure prefix and a muted technical description after a dash. |
-| standalone reports | report-field-label | IBM Plex Mono | 400 | 10px | 1.5 | 0.14em, uppercase | fixed | Small uppercase field labels above the values in the boxed request form. |
+| solution detail proof sections | detail-stat | soehne | 300 | 128px | 0.9 | -0.04em | size clamp(72px, 9vw, 128px) | Anchor metric opposite a stack of smaller cited figures. |
+| flagship credentials or externally validated milestones | credential-display | soehne | 500 | 115.2px | 0.84 | -0.06em | size clamp(64px, 8vw, 124px) | Cream letters filling a wine proof cover. |
+| product walkthroughs | tour-close | soehne | 600 | 68px | 0.98 | -0.05em | size clamp(40px, 5vw, 68px) | Left-aligned final proposition beside conversion copy. |
+| product walkthrough openings | tour-display | soehne | 600 | 64px | 1.02 | -0.04em | fixed | Petrol headline in upper left of the landscape. |
+| solution pages | solution-display | soehne | 600 | 64px | 1 | -0.04em | fixed | Balanced left-side promise on white. |
+| solution pages | solution-heading | soehne | 600 | 48px | 1 | -0.04em | fixed | Section leads and short closing call. |
+| solution pages | solution-faq | soehne | 800 | 48px | 1 | -0.04em | fixed | FAQ title above a single column of rules. |
+| product walkthroughs | tour-heading | soehne | 600 | 44px | 1.05 | -0.04em | size clamp(30px, 3.2vw, 44px) | Numbered chapter headings. |
+| coverage or compatibility indexes | ticker | soehne | 500 | 31.7px | 1.4 | -0.03em | size clamp(22px, 2.2vw, 32px) | Moving names in the ruled coverage index. |
+| solution catalogs | catalog-title | soehne | 800 | 24px | 1 | -0.04em | fixed | Short category-card titles. |
+| solution catalogs | catalog-stat | soehne | 300 | 24px | 1 | -0.04em | fixed | Outcome figure at bottom of catalog card. |
+| solution pages | solution-lead | soehne | 400 | 20px | 1.5 | -0.02em | fixed | Detail opener, section intro and final call support. |
+| product walkthroughs | tour-prose | soehne | 400 | 18px | 1.45 | -0.02em | fixed | Chapter introduction, typically limited to 540px. |
+| benchmark exhibits | readout | v7Mono | 500 | 14px | 1.4 | -0.02em | fixed | Right-aligned highlighted benchmark numbers. |
+| white editorial pages | compact-button | soehne | 500 | 14px | 1 | -0.023em | fixed | Short actions on white editorial layouts. |
+| developer exhibits | code-body | SF Mono | 400 | 13.5px | 1.75 | -0.024em | fixed | Numbered lines in a dark code window. |
+| playable sample exhibits | duration | v7Mono | 500 | 13px | 1.3 | -0.02em | fixed | Elapsed or total time at right edge of waveform. |
+| product walkthroughs | tour-counter | soehne | 600 | 13px | 1.4 | 0.02em | fixed | Current chapter before a muted slash and total. |
+| white editorial pages | sitemap-label | soehne | 500 | 12px | 1 | 0.06em, uppercase | fixed | Headings in the light sitemap. |
+| solution pages | catalog-category | soehne | 500 | 11px | 1 | 0.06em, uppercase | fixed | Card category or step marker. |
 
 Sizes are for a 1440px-wide desktop window. Recipes with a viewport formula grow and shrink with the window; use the formula (for example in `clamp()`), not the fixed pixel value.
 
 **Notes:**
 
-- Keep the emphasized section opener upright, even if it is semantically marked as emphasis. Mid-sentence shifts in color, not bolder cuts, carry the hierarchy.
-- Marketing headline and numeral tracking is −0.02em; normal tracking takes over at 24px. Report display tightens both spacing and leading rather than inheriting the marketing proportions.
+- Favor sentence case and use a single grotesk from promise to footnotes. Tighten the display to −0.05em; return to almost neutral tracking for small prose. Letterspaced capitals identify a category, not the main message.
+- Let medium weight dominate warm layouts. The colder editorial variants make headings heavier and use light figures as a counterweight; don’t carry that weight contrast into every warm chapter.
 
 ## Layout
 
-**Density:** Airy at chapter scale, compact and tight inside a statement, a cluster of actions or a strip of metadata.
+**Density:** Airy between chapters, compact inside exhibits. Repetition comes from rules and aligned edges rather than padding every line into a card.
 
 ### Spacing
 
-| Value | Use | Scales with viewport |
-| --- | --- | --- |
-| 9px | Arrow-to-label gap inside the monumental capsule. | fixed |
-| 15px | Mono cue to heading or gap between paired sales actions. | fixed |
-| 20px | Card gutters and space above the secondary service action. | fixed |
-| 30px | Heading to action row or store badges. | fixed |
-| 40px | Card insets and outer card-grid rail. | fixed |
-| 80px | Main text rail, proof column gap and buffer around isolated closing actions. | fixed |
-| 90px | Top and bottom of split-panel copy. | fixed |
-| 100px | Marketing chapter breathing room above and below. | fixed |
-| 96px | Standalone report band padding. | clamp(54px, 7vw, 96px) |
-| 44px | Standalone report masthead to lede. | clamp(28px, 4vw, 44px) |
+| Value | Use |
+| --- | --- |
+| 8px | Caption below a number and small stacked labels. |
+| 12px | Paired actions and eyebrow/title stacks. |
+| 16px | Catalog grid gutter and compact lead stack. |
+| 24px | Default horizontal gutter, FAQ row insets, paired card spacing. |
+| 32px | Lead-to-action rhythm and deeper padding inside evidence panels. |
+| 56px | Gap from heading cluster to major proof or diagram. |
+| 64px | Divider between stacked introduction and exhibit; wider split in white editorial layouts. |
+| 80px | Solution section padding. |
+| 112px | Product chapter and split closing padding. |
+| 144px | Default major warm band padding, top and bottom. |
 
 ### Containers and grids
 
-- **Marketing text rail**: max width 1440px · side padding 80px. Broad centered frame with left-aligned copy. Media and square panel bands run through both side rails to the edge.
-- **Standard heading measure**: max width 850px. Restrict the ordinary product promise and continuation; the wide statement can use the entire text rail.
-- **Proof grid**: 4 columns · gap 80px · side padding 80px. Four bare left-aligned figures, with baseline suffixes and no column backgrounds.
-- **Card rail**: 3 columns · gap 20px · side padding 40px. Portrait editorial cards in a clipped horizontal track; same rail sets the static case grid. Two-up cards use the same gap and inset.
-- **Edge-to-edge triptych**: 3 columns · gap 0px. Three square-corner panels with no separating space.
-- **Split chapter** (only for partner and company chapters): 2 columns · gap 0px. Two equal full-bleed halves, with alternating text and media.
-- **Logo matrix** (only for integration directories): 6 columns · gap 0px. Square cells with centered marks and edge-to-edge grid lines.
-- **Report measure** (only for standalone reports): max width 1200px · side padding 64px. 1200px wrap including padding, with 1072px of inner editorial width. Let the chart break beyond that width to the outer band.
+- **Warm editorial frame**: max width 1360px · 12 columns · gap 24px · side padding 64px. Centered border-box wrapper; 1232px usable at desktop. Use 6/6 for the opening and proof comparisons, and 5/7 when an exhibit needs more room.
+- **White editorial frame** (only for white editorial pages): max width 1280px · 12 columns · gap 24px · side padding 80px. 1120px usable; landscape bleeds beyond the wrapper, but chapter diagrams and matrices sit inside it.
+- **Catalog grid** (only for solution pages): max width 1120px · 3 columns · gap 16px. Even-height use-case cards; four narrower columns for process steps on a detail page.
 
 ## Corner radius
 
 | Only for | Element | Radius |
 | --- | --- | --- |
-|  | Monumental capsule | 140px |
-|  | Standard pill | 180px |
-|  | Header utility pill | 160px |
-|  | Media and closing tiles | 20px |
-| pricing comparisons | Pricing panel | 40px |
-| standalone reports | Report header pill | 9999px (pill) |
+|  | Conversion button | 4px |
+|  | Paper panels | 6px |
+|  | Round playback | 50% |
+| white navigation and solution pages | Compact editorial action | 6px |
+| product walkthrough opening and closing | Square tour action | 0px |
 
 ## Surfaces and depth
 
+### Shadows
+
+| Name | Value | Use |
+| --- | --- | --- |
+| Card rim | `0px 1px 0px 0px rgba(255,255,255,0.5) inset` | Thin light catching the specimen card edge. |
+| Inset product window lift | `0px 1px 2px 0px rgba(28,10,8,0.06), 0px 12px 32px -20px rgba(28,10,8,0.28)` | Only the inset product window, not every information card. |
+
 ### Surfaces
 
-#### White canvas · level 0
+#### Ruled paper · level 0
 
-**Use:** Default marketing ground.
+**Use:** Default page with alternating warm bands.
 
-**CSS:** `background: #ffffff; color: #000000`
+**CSS:** `background-color: #f9f7f0; border-top: 1px solid rgba(34,21,18,0.12)`
 
-**Observed:** Section boundaries are mostly changes of scale, fill or media, not divider rules.
+**Observed:** Oat carries benchmarks and code, parchment carries a quote, and the closer gets a lighter cream. Faint vertical guides continue just outside the inner content edges on the atmospheric bands.
 
-**Transfer:** Keep surrounding text bands plain so a single picture or color block changes the pace.
+**Transfer:** Keep the page mostly opaque matte paper. Use the seams to mark chapters, not to outline every text block.
 
-#### Speed stage · level 1
+#### Oat well · level 1
 
-**Use:** Shallow media opener.
+**Use:** Mount for the opening specimen stack or a product exhibit.
 
-**CSS:** `background: #bfc0d2; overflow: hidden`
+**CSS:** `background-color: #f3f0e6; border: 1px solid rgba(34,21,18,0.22); border-radius: 6px`
 
-**Observed:** Pale cold color beneath a full-width, clipped media layer.
+**Observed:** A pale board behind the lighter cards; the well is not itself a raised tile.
 
-**Transfer:** Build the moving or still image with the Lateral speed bands recipe.
+**Transfer:** Use depth on objects within the board rather than a strong shadow behind the entire board.
 
-#### Black screen stage · level 1
+#### Shared-seam matrix · level 1
 
-**Use:** Late-page product showcase.
+**Use:** Multiple evidence cells or two options in one unit.
 
-**CSS:** `background: #000000; color: #ffffff; overflow: hidden; box-shadow: none`
+**CSS:** `background-color: rgba(34,21,18,0.22); border: 1px solid rgba(34,21,18,0.22); border-radius: 6px; gap: 1px; overflow: hidden`
 
-**Observed:** An unbroken dark field, not a raised product card.
+**Observed:** Opaque ivory cells expose the narrow seams; the rounding belongs to the outer frame.
 
-**Transfer:** Reserve as a single deliberate inversion; preserve a readable clear field above the device.
+**Transfer:** Use one continuous frame rather than individually floating rounded tiles.
 
-#### Neutral service panels · level 1
+#### Espresso terminal · level 1
 
-**Use:** Adjacent capability synopsis tiles.
+**Only for:** developer exhibits
 
-**CSS:** `background: #e1e1e1; border-radius: 0px; padding: 80px`
+**Use:** Code example on a lighter band.
 
-**Observed:** Progress from Service ash through Service silver to Service mist. The company variant reverses the ink and uses the three petrol fills.
+**CSS:** `background-color: #241210; color: #f6f3e8; border: 1px solid rgba(246,243,232,0.14); border-radius: 6px`
 
-**Transfer:** Use broad slabs with measured tonal steps, not independent floating boxes.
+**Observed:** Quiet blush syntax and cream text; short header with method, route and Copy separated by a fine horizontal rule.
 
-#### Chalk split · level 1
+**Transfer:** Show one actionable example with a small set of tabs outside the window, not an entire editor.
 
-**Only for:** partner and company chapters
+#### White and fog bands · level 0
 
-**Use:** Quiet text ground opposite a full-height picture.
+**Only for:** white editorial pages
 
-**CSS:** `background: #f9f9f9; padding: 90px 80px`
+**Use:** Alternate copy, diagrams and matrices without the warm paper tint.
 
-**Observed:** Top-left text; the visual seam is a hard edge, with no gutter.
+**CSS:** `background-color: #ffffff`
 
-**Transfer:** Let an unequal copy load determine the taller panel, then match both heights.
+**Observed:** Fog marks selected chapters and the light sitemap. The product narrative uses one burnt-orange full bleed with white ink.
 
-#### Report wash · level 1
+**Transfer:** Keep color changes at section scale and use the strong band for the mechanism worth emphasizing.
 
-**Only for:** standalone reports
+#### Detail haze · level 0
 
-**Use:** Alternating editorial chapter bands.
+**Only for:** solution detail openings
 
-**CSS:** `background: #f4f4f2; border-top: 1px solid #0a0a0a`
+**Use:** Back the single specimen card with a barely visible wash.
 
-**Observed:** White commitment and request sections alternate with washed results and trajectory; a white figure with near-black top and bottom rules cuts across the wash.
+**CSS:** `background-image: radial-gradient(520px 420px at 82% 32%, rgba(0, 24, 71, 0.07) 0%, rgba(92, 109, 83, 0.05) 42%, rgba(255, 255, 255, 0) 72%)`
 
-**Transfer:** Keep structural rules dark; keep internal data and field divisions lighter.
+**Observed:** Cooler near the card, white behind the title.
 
-#### Report sticky strip · level 2
-
-**Only for:** standalone reports
-
-**Use:** Persistent index and request link.
-
-**CSS:** `background: rgba(255, 255, 255, 0.86); backdrop-filter: saturate(1.5) blur(10px); border-bottom: 1px solid #0a0a0a; position: sticky; top: 0px`
-
-**Observed:** 65px strip with compact wordmark and report label left, index in the middle, and small black request pill right.
-
-**Transfer:** Make this an editorial index independent of the larger marketing menu.
+**Transfer:** Let the effect disappear at normal reading distance rather than tinting the whole page.
 
 ## Components
 
-### Overlay navigation
+### Paper navigation
 
-**Use:** Main marketing wayfinding over leading imagery.
+**Use:** Top line in the warm opening.
 
-**CSS:** `padding: 20px 80px; display: flex; justify-content: space-between`
+**CSS:** `height: 76px; gap: 24px; align-items: center; justify-content: space-between`
 
-**Text style:** `nav-label` — Unica77 LL TT 400 · 14px/1.29
+**Text style:** `nav-label` — soehne 500 · 14px/1.5 · tracking -0.005em
 
-**Observed:** Large white wordmark left, five icon-and-two-line destinations in the middle, paired utilities at right. On scrolling, the visual form becomes a slim white strip of about 51px with a smaller black mark, smaller black icons, and the second lines gone.
+**Observed:** Small wordmark left, compact run of links in the center, login and a shorter wine button right. The white editorial variant uses a fixed white 72px bar with outlined trial and amber conversion buttons.
 
-**Transfer:** Give each destination a short explanatory second line only in the expanded header.
+**States:** Declared: hover link color #221512; focus-visible outline 2px solid #a6303f with 3px offset.
 
-### Utility pill
+### Primary button
 
-**Use:** Short persistent utility link; yellow marks the priority one.
+**Use:** Main conversion in opening, plan comparison or closer.
 
-**CSS:** `background: #fff066; color: #000000; border-radius: 160px; padding: 7px 16px; height: 32px; box-sizing: border-box`
+**CSS:** `background-color: #6c2a2d; color: #f9f7f0; height: 46px; padding: 0px 20px; gap: 10px; border: 1px solid transparent; border-radius: 4px`
 
-**Text style:** `utility` — Unica77 LL TT 400 · 16px/1.13
+**Text style:** `button` — soehne 500 · 15px/1.4 · tracking -0.01em
 
-**Observed:** The adjacent lower-priority pill is white over the opening image and black with white text in the compact header.
+**Observed:** Sentence-case verb phrase with a slim right arrow; navigation uses a 44px no-arrow variant.
 
-**States:** Declared: hover background-color rgba(255,240,102,0.85).
+**States:** Declared: hover background #4a1419; focus-visible outline 2px solid #a6303f with 3px offset.
 
-### Monumental capsule
+### Outline button
 
-**Use:** Headline-sized main action over opening media.
+**Use:** Hands-on alternative beside the main action.
 
-**CSS:** `display: flex; align-items: center; justify-content: center; gap: 9px; padding: 65px 90px; background: #ffffff; color: #000000; border-radius: 140px`
+**CSS:** `background-color: transparent; color: #221512; height: 46px; padding: 0px 20px; border: 1px solid rgba(34,21,18,0.22); border-radius: 4px`
 
-**Text style:** `action-display` — Unica77 LL TT 400 · 36px/1.2 · tracking -0.02em
+**Text style:** `button` — soehne 500 · 15px/1.4 · tracking -0.01em
 
-**Observed:** Only the centered label and right arrow. In a standalone closing placement, swap white for Service mist and center on white.
+**Observed:** Text only; align the pair on one baseline without adding an icon to both.
 
-**States:** Declared: hover background-color #fafafa in the opener; #f0f0f0 on the gray closing version.
+**States:** Declared: hover border #221512; focus-visible outline 2px solid #a6303f with 3px offset.
 
-### Filled pill
+### Ruled reference link
 
-**Use:** Standard primary conversion.
+**Use:** Method, docs, case studies and supporting records.
 
-**CSS:** `background: #000000; color: #ffffff; border-radius: 180px; padding: 10px 20px`
+**CSS:** `color: #221512; border-bottom: 1px solid #221512; padding-bottom: 2px; gap: 8px`
 
-**Text style:** `action` — Unica77 LL TT 400 · 18px/1.2
+**Text style:** `reference-link` — soehne 500 · 15px/1.4 · tracking -0.021em
 
-**Observed:** Short centered text without an arrow; invert fill and ink against dark or photographic surroundings.
+**Observed:** Rule spans the label and northeast arrow; stop at content width rather than stretching across the column.
 
-**States:** Declared: hover background-color rgba(0,0,0,0.85); inverse rgba(255,255,255,0.85).
+**States:** Declared: focus-visible outline 2px solid #a6303f with 3px offset.
 
-### Outline pill
+### Specimen card
 
-**Use:** Secondary action or repeated link to details.
+**Use:** The interactive object inside the opening well.
 
-**CSS:** `background: transparent; color: #000000; border: 1px solid rgba(0,0,0,0.2); border-radius: 180px; padding: 10px 20px`
+**CSS:** `width: 296px; height: 360px; background-color: #f6f6f1; background-image: radial-gradient(135% 95% at 50% -12%, rgba(255,255,255,0.68), rgba(0,0,0,0) 56%); border: 1px solid rgba(21,21,21,0.2); border-radius: 6px; box-shadow: 0px 1px 0px 0px rgba(255,255,255,0.5) inset; padding: 34px 24px 28px`
 
-**Text style:** `action` — Unica77 LL TT 400 · 18px/1.2
+**Text style:** `specimen-title` — soehne 400 · 20px/1.15 · tracking -0.02em
 
-**Observed:** Align to the solid pill when paired; over dark media reverse the ink and use a 20% white border.
+**Observed:** Center the cloudy disc, put a 39px white play control over it, then a miniature 11px uppercase label and the prompt. Place a muted cursor hint outside, below the object. In a carousel, center the active card over two slightly angled siblings, with chevrons at the edges.
 
-**States:** Declared: hover border strength increases from 20% to 40% black or white, according to theme.
+### Proof tile
 
-### Photo story card
+**Use:** A metric and its source within the Shared-seam matrix.
 
-**Use:** Browse editorial stories from a horizontal rail.
+**CSS:** `padding: 28px; gap: 32px`
 
-**CSS:** `background: #000000; color: #ffffff; width: 440px; height: 540px; box-sizing: border-box; padding: 40px; border-radius: 20px; overflow: hidden`
+**Text style:** `tile-stat` — soehne 500 · 63.4px/0.95 · tracking -0.05em
 
-**Text style:** `short-copy` — Unica77 LL TT 400 · 24px/1.2
+**Observed:** Monochrome mark top left and northeast arrow top right, figure then a small caption below. Make the whole tile one destination.
 
-**Observed:** Edge-to-edge image and subtle darkening under white type. Put the eyebrow at top-left and story title at bottom-left. Above the rail, put a plain 24px section title and mono index link at left, paired arrows at right; adjacent slides peek in at the edges.
+### Playback disc
 
-### Closing link tile
+**Use:** Samples on dark covers and in the fan.
 
-**Use:** Broad utility destination just above the sign-off.
+**CSS:** `background-color: #f9f7f0; color: #221512; width: 46px; height: 46px; border-radius: 50%`
 
-**CSS:** `background: #e8e8e8; color: #000000; border-radius: 20px; height: 300px; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between`
+**Observed:** Solid triangle centered slightly to the right. On a light benchmark card invert to a 48px wine disc; dark fan scales play to roughly 41–46px across positions. Follow with hairline waveform bars and a mono duration.
 
-**Text style:** `action-display` — Unica77 LL TT 400 · 36px/1.2 · tracking -0.02em
+**States:** Declared: hover transform scale(1.04); focus-visible 2px outline in #d9a99c with 3px offset on dark cards.
 
-**Observed:** Whole tile is clickable; eyebrow top-left, name and arrow bottom-left, nothing in the middle. Pair the gray left tile with a lemon right tile.
+### Question row
 
-**States:** Declared: hover background-color #eaeaea on gray; #fff275 on lemon.
+**Use:** Objection handling and openable answers.
 
-### Footer link strip
+**CSS:** `padding: 24px 0px; gap: 24px; justify-content: space-between`
 
-**Use:** Marketing sign-off and utility links.
+**Text style:** `small-title` — soehne 500 · 18px/1.3 · tracking -0.015em
 
-**CSS:** `padding: 30px 80px; color: #000000`
+**Observed:** Place a lightweight plus at the far right, separators between rows, and a 16px answer at 1.6 line height under the question. White solution editorial pages instead put the title above the list and use small chevrons on 68px summaries.
 
-**Text style:** `footer-link` — Unica77 LL TT 400 · 16px/1.125
+### Dark sitemap
 
-**Observed:** Tiny wordmark and copyright at left, one centered line of plain links with 20px gaps, and language selector at the far right.
+**Use:** Final navigation and small-print layer after the warm closer.
 
-**States:** Declared: hover link opacity 0.8.
+**CSS:** `background-color: #241210; padding-top: 80px; padding-bottom: 40px`
 
-### Case face
+**Text style:** `caption` — soehne 400 · 14px/1.5 · tracking -0.005em
 
-**Only for:** customer case grids
+**Observed:** Brand and one short descriptive line in a wider column, then seven link groups with 24px gutters. A fine cream-alpha rule divides the final copyright and credential line. There is no newsletter control in this variant.
 
-**Use:** Brand-led proof tile with a second face for the story.
+### Compact amber action
 
-**CSS:** `background: #202a36; border-radius: 20px; width: 440px; height: 540px; overflow: hidden`
+**Only for:** white editorial navigation and solution conversion rows
 
-**Text style:** `eyebrow` — Unica77 Mono 400 · 14px/1.2 · tracking 0.03em · uppercase
+**Use:** Main action beside smaller outlined or plain-text controls.
 
-**Observed:** Centered customer mark; top-left cue inset by 40px. Alternate solid color and corresponding white or black marks. The paired reverse face carries a label and a short story.
+**CSS:** `background-color: #f9a900; color: #151515; border: 1px solid #f9a900; border-radius: 6px; padding: 8px 12px; height: 32px`
 
-**Transfer:** Choose case fills from the actual identity of each subject; keep the same architecture across the grid.
+**Text style:** `compact-button` — soehne 500 · 14px/1 · tracking -0.023em
 
-### Pricing panel
+**Observed:** No trailing icon. Tour hero and tour ending use square-corner navy and black actions respectively; solution detail hero uses black fill with an outlined proof link.
 
-**Only for:** pricing comparisons
+**States:** Declared: hover opacity 0.9; active scale 0.98.
 
-**Use:** Side-by-side business plans.
+### Catalog card
 
-**CSS:** `background: #fff8b2; border-radius: 40px; padding: 60px 40px 40px; display: flex; flex-direction: column`
+**Only for:** solution catalogs
 
-**Text style:** `action-display` — Unica77 LL TT 400 · 36px/1.2 · tracking -0.02em
+**Use:** Scan by category with customer evidence at the foot.
 
-**Observed:** Lead with a plan name flowing into muted description, then Filled pill on both versions. A short introduction leads into evenly spaced circular checkmarks and an 18px list. Push the muted qualification to the bottom of both panels. Enterprise version uses stronger yellow.
+**CSS:** `background-color: #ffffff; border: 1px solid rgba(21,21,21,0.2); border-radius: 6px; padding: 24px; min-height: 280px`
 
-### Report metric cell
+**Text style:** `catalog-title` — soehne 800 · 24px/1 · tracking -0.04em
 
-**Only for:** standalone reports
-
-**Use:** Headline data in a ruled strip.
-
-**CSS:** `border-right: 1px solid #d9d9d9; padding: 40px 32px 40px 0px`
-
-**Text style:** `report-stat` — Helvetica Neue 500 · 80px/0.9 · tracking -0.035em
-
-**Observed:** Baseline-align the gray 27.2px unit, then put the metric label 18px below the figures and a small arrow delta beneath. Use the padding shown for the first cell; subsequent cells inset their left edges. Black upper and lower rules enclose the whole row, not separate boxes.
-
-### Report request form
-
-**Only for:** standalone reports
-
-**Use:** Publication request alongside editorial copy.
-
-**CSS:** `background: #ffffff; border: 1px solid #0a0a0a; display: flex; flex-direction: column`
-
-**Text style:** `report-field-label` — IBM Plex Mono 400 · 10px/1.5 · tracking 0.14em · uppercase
-
-**Observed:** Four stacked fields, including a role selector, in square-edged rows with light bottom rules and 16px by 18px insets. Put labels above values, then privacy text and a flush near-black submit strip with 18px padding and centered uppercase IBM Plex Mono at 12px, weight 400, normal leading and 0.16em tracking.
-
-**States:** Declared: hover submit background #262626.
+**Observed:** Outline icon where useful, then single color dot and small uppercase category, title and brief description. Push the proof to the bottom above attribution, separated by a 10% charcoal rule; align the light numeral and its caption on the baseline.
 
 ## Imagery and graphics
 
-### Lateral speed bands
+### Clouded specimen disc
 
-**Use:** Signature motion-as-material opening.
+**Use:** Central emblem in the hero object.
 
-**Observed:** Silver-lilac, chalk and weak lemon streaks stretch past both edges at a slight rise to the right. A dark delivery-rider fragment low on the right is tiny against the ribbons and partially occluded by a pale foreground stripe. The pill sits sharply in front of everything.
+**Observed:** Small circular wash of sand, off-white and dusty rose with a soft diagonal cloud across the middle, not a glossy sphere on a black field. The side specimens show stronger coral or burgundy through the same milky veil.
 
-**Transfer:** Use a short loop, still or constructed image suggesting travel past the camera. Preserve the relative scale: the scene supplies energy, not a giant object competing with the action.
+**Transfer:** Use the same tactile disc as the cover for one genuine product interaction or short walkthrough.
 
-**Build:** Clip a 480px-high stage. On the lilac silver backing, rotate an inset oversize layer by −5deg; stack broad silver-gray and milky white bands, about 20–90px high, with occasional rgba(255,240,102,0.3) and cool violet haze. Blur alternating ribbons by about 2–8px, with a few thin sharp edges. Set a small dark delivery-rider silhouette in the lower right and overlap its bottom with a bright translucent strip. Keep the pill and navigation outside that blur.
+**Build:** Clip to a 164px circular mask. Over a muted beige base layer three off-center ellipses: rgba(255,255,245,.85) at 28% 55%, rgba(183,146,111,.55) at 67% 24%, rgba(161,88,81,.32) at 72% 84%. Blur by 12–18px and add subtle grayscale fractal noise under the white play control. Avoid a shiny rim.
 
-### Product hardware close-up
+### Grained sample fan
 
-**Use:** Primary visual payoff and inverse reprise.
+**Use:** A compact, saturated gallery in the otherwise pale scroll.
 
-**Observed:** Two enlarged phones sweep in from below on white, overlaid at different diagonals; smoked metallic edges frame a mostly black rear screen and a pale front screen. The later black scene isolates a huge oblique tablet, with silver edge highlights and the object cut by the stage edge.
+**Observed:** Six tall overlapping specimen cards form a shallow arch; their low centers carry the text and controls while the top holds spare context metadata. Edge cards are lower and lean outward. Matte wine, dusty rose, olive, plum, rust and brown have diffuse corner light.
 
-**Transfer:** Shoot or render a close rather than a whole-product lineup. For software, wrap one useful screen in a slim dark shell, then add a second overlapping form on the light stage.
+**Transfer:** Fan representative scenarios, short recordings or step previews; keep each card useful even as a static specimen.
 
-**Build:** Minimum version: compose two large rounded charcoal rectangles with a narrow gray bevel and a small inset screen, rotate roughly −30deg and 15deg, and overlap them at the lower edge of a white viewport-width stage. On black use one dark screen tilted about −18deg, lit by a fine silver edge, at roughly stage width.
+**Build:** In a 560px-high stage, use card heights around 450–478px, 6px corners and 26px internal padding. Overlap near 73px, rotate the outermost cards about ±10deg and drop them roughly 38px. Layer light-tinted radial ellipses at 15% 0% and 100% 100% fading by about 62–66%; apply a tiled 180px SVG fractal-noise overlay at 0.32 opacity. At the bottom set 1–3px rounded waveform bars at varied heights, 0.42 opacity, and the Playback disc.
 
-### Editorial photo rail
+### Five rising strands
 
-**Use:** Image-led stories and announcements.
+**Use:** Full-bleed graphic under the final CTA.
 
-**Observed:** Alternate an overhead action scene, a handheld product close-up and a studio object at middle distance. Mostly cool or neutral color and restrained exposure; subjects reach the card edges and the corners clip the media.
+**Observed:** Red, green, blue, gold and violet hairlines run horizontally from the lower left, rise together in a single rounded step just left of center, then go flat through the right edge. All are separate, unfilled and on cream.
 
-**Transfer:** Use evidence of use in distinctly different framings rather than matching stock portraits. Use a local dark scrim below bottom type where needed.
+**Transfer:** Use this bend as a graphic transition to the dark sitemap even when there is no product art.
 
-### Snow and sky chapter plates
+**Build:** Full-width SVG viewBox 0 0 1440 300. Start first path around y=210, run to x=565, curve to x=600 y=155, then curve up to x=685 y=26 and continue flat to the right. Offset subsequent strokes downward about 14 units and shift their bends right slightly. Use roughly 2px strokes in muted coral, green, sky blue, gold and lilac; no arrows, fills or blur.
 
-**Only for:** business partner pages
+### Product specimens and plotted evidence
 
-**Use:** Hero and alternating feature half-panels.
+**Use:** Proof next to short explanatory copy.
 
-**Observed:** The opening object sits low in snowy terrain under a broad clear cyan-blue sky; the white text stands in that upper sky. Half-panel plates vary from dark stormy cloud to open turquoise to white drifts, with large white lockups centered.
+**Observed:** Warm thin-edged product window has a tightly ruled settings column and a dotted process canvas with solid and dashed nodes. The benchmark uses a short run of low bars, labels left, numbers right, one wine highlight, one ink reference, and a small plain-language method note below a rule.
 
-**Transfer:** Choose an environment that belongs to the product. Keep consistent cool diffuse light and vary the weather or distance of each plate.
+**Transfer:** Show a single workflow on a warm mat and one defensible chart, instead of shrinking an entire application into the section.
 
-**Build:** For a nonphotographic plate, layer a deep blue-to-pale cyan gradient with broad white radial shapes at low opacity and 30–60px blur for cloud. Where a horizon is needed, layer two near-white irregular SVG paths in the lower third, shade their faces blue-gray, and sit a small dark silhouette behind the foremost path.
+**Build:** Use small outlined rectangles and a 1px radial-dot pattern in coffee ink at 22% alpha for the diagram canvas. Draw thin orthogonal connectors, distinguishing optional paths with a dash. For comparisons, use 10px bar tracks with nearly square ends and a dedicated numeric column.
 
-### Modular sculpture and portrait
+### Petrol horizon
 
-**Only for:** company storytelling
+**Only for:** product walkthrough openings
 
-**Use:** Scale image in the opening and documentary proof in the story.
+**Use:** Full-bleed landscape behind live text.
 
-**Observed:** Blocky relief made of stacked pale cardboard parcels with blue tape, dark faces and a cold petrol studio gradient. It rises from below and takes most of the width. An adjacent story chapter instead uses a full-height grayscale office portrait; the conversion scene reuses studio materials with a vehicle and fades to dark under the copy.
+**Observed:** A row of dark blue lattice towers recedes toward the center, connected by bowed cables. Soft cream and apricot sky, pale sun, blue-gray plane and long angular shadows; a few tiny red birds give scale. Upper left is open for headline; a small dialogue fragment sits down near the horizon field.
 
-**Transfer:** Make a recognizable physical form out of repeated units of work, then contrast it with an unvarnished environmental portrait.
+**Transfer:** Use a physical metaphor for the product’s mechanism, with one silhouetted foreground object and a few diminishing repetitions.
 
-**Build:** Approximate the sculpture with several hundred small rectangular SVG faces grouped as three extruded masses on a dark teal-to-steel gradient. Use pale top faces, shadowed fronts and occasional saturated blue seams. Keep the upper-left background clear for copy and clip the base at the fold.
+**Build:** Build a 675px scene with cream sky warming to pale peach around 70%, then haze and dusty blue below the horizon. Add a small blurred warm-white sun at about 76% across and 52% down. Draw progressively smaller navy structures toward the center with SVG diagonals and shallow hanging cables; stretch their translucent shadows down-left. Keep high contrast detail out of the copy area.
 
-### Ruled editorial figure
+### Technical plates
 
-**Only for:** standalone reports
+**Only for:** product walkthroughs
 
-**Use:** A chart as a full-width printed plate.
+**Use:** One visual argument per numbered chapter.
 
-**Observed:** White sheet between black rules; above the graph, the tracked caption and fine-print legend. Black connected data points and a dashed future path sit against a quiet light-gray volume area and pale grid.
+**Observed:** Monochrome factory route comparison, rack cutaway, waveforms, boxes along a dotted path, stepped rollout bar, framed analytics and a tower seen from below. A blue rectangular exhibit presents a navy-framed handset with a hard offset shadow; one orange plate inverts the process to thin cream lines.
 
-**Transfer:** Use restrained grayscale and mark the difference between verified and projected values by line style; keep units visible and the annotations outside busy plot regions.
-
-**Build:** Compose an SVG with hairline grid rules, a shallow gray area at low opacity, a solid black segment with filled circular markers, and a thinner dashed extension after the last verified point. Place the uppercase mono caption and compact legend in HTML above the SVG.
+**Transfer:** Draw each mechanism as a labeled SVG diagram rather than repeating the same generic interface card. Use charcoal hairlines, mostly flat white or fog, and a few orange signal marks.
 
 ### Icons
 
-**Observed:** Solid monochrome 30px tiles with simple cut-out pictograms in expanded navigation; the compact bar reduces the tiles. Large forward actions use a simple horizontal right arrow, with 28×36px and 20×36px SVG boxes; previous/next arrows stay unboxed. The language control has a small downward mark.
+**Observed:** Small outline arrows, checks and chevrons use round caps; warm CTA and reference actions typically use 16px icons at 1.8px stroke. The solution list chevrons are 14px with 1.5px strokes. Media uses solid triangles and tiny cursor hints.
 
-**Transfer:** Use one filled square pictogram per destination, reserve plain arrows for action or travel, and let icon color follow the surrounding type.
+**Transfer:** Pick directional and functional symbols over decorative badges; use the current text color for strokes.
 
 ## Section recipes
 
 How recurring sections are built.
 
-### First screen: Action over speed
+### First screen: Paper stage opening
 
-**Observed:** At 1440px, the first 480px is full-bleed Speed stage: backing, lateral ribbons and low-right object fragment, then the sharp white Monumental capsule centered slightly below the vertical middle. The capsule is about 515×173px, just over a third of the width; its 36px label and arrow are the only headline in the band. Overlay navigation is topmost. At the hard seam, the White canvas starts its promise 80px in and 80px down: Eyebrow, then the 48px Lead in black and muted ink on an 850px measure, then two paired account pills (Sign up, Log in) 30px below. By 900px both this promise and its actions are visible, with only the top edge of the diagonal product close-up appearing at the very bottom; most of the object, proof and later calls sit below.
+**Observed:** A 76px Paper navigation tops the 944px warm opening. In the Warm editorial frame the content spans 1232px: left and right each take six columns, vertically centered as a pair, with roughly 101px breathing room above and below the stage area. Back to front: ivory field and faint guides, 604×666px Oat well, two receding cream cards, the centered Specimen card and its clouded play disc; edge chevrons and the muted cursor hint sit on the stage. The left headline takes two tightly locked lines, then lead copy no wider than 540px and a Primary button plus Outline button with a 12px gap. Within the first 900px the entire title, support, actions and stage are visible; logo proof starts after the opening.
 
-**Transfer:** Give a different product one immediate task, and make its capsule the focal point before introducing the promise. Make a still version of Lateral speed bands if no video exists, and use a staged product view rather than a stock hero. Business and company openings instead sustain a 1200px scene with a white two-tone 48px statement starting about 226px down, an action pair for business or a number-led statement without an action for company. Standalone reports use an editorial masthead instead of media.
+**Transfer:** Give the right half a tactile stand-in for the product’s benefit; if media is unavailable use designed sample output and a working preview or walkthrough. For a product tour use the Petrol horizon with upper-left copy and compact square actions; for a solution index put a staggered transcript in the right column on white; for a solution detail use one freestanding specimen card over Detail haze.
 
-**Avoid:** Do not turn the 480px opener into a fullscreen centered slogan with a tiny button below, or place the white capsule over the clean white product stage.
+**Avoid:** Do not center the copy above a full-width dashboard, tuck the preview behind the headline, or turn the cards into luminous glass.
 
-**Text style:** `action-display` — Unica77 LL TT 400 · 36px/1.2 · tracking -0.02em
+**Text style:** `display` — soehne 500 · 87.8px/0.96 · tracking -0.05em
 
-### Two-tone statement
+### Editorial heading and exhibit
 
-**Observed:** A 14px mono eyebrow sits 15px above a left-aligned statement, usually at Heading or Lead. A short full-ink sentence hands off at the period to 40% black, or on dark to 60% white, at the very same size. Set a Filled pill and Outline pill 30px below if the block needs actions. In a broad sales bridge the type steps to Wide-statement, taking up most of the rail and leaving a deep clear band underneath.
+**Observed:** Use the section-heading and lead recipes. Stack them at left with a 16–28px separation, or top-align the lead across the right-hand columns for broader chapters. A stacked intro leaves 56–64px before the exhibit. The feature selector uses an uppercase eyebrow over each 24px title, a stronger top rule and an explanation only for the chosen row; its inset product specimen occupies the right two thirds.
 
-**Transfer:** Write the short claim and its explanation as a single typographic run. Wrap them together or start a fresh line at the sentence break; keep the hierarchy in tone rather than in size.
+**Transfer:** Pair a capability statement with an artifact that shows it working; use a few readable selectors instead of six equivalent isolated feature boxes.
 
-**Text style:** `heading` — Unica77 LL TT 400 · 42px/1.2 · tracking -0.02em
+**Text style:** `section-heading` — soehne 500 · 58px/1.02 · tracking -0.04em
 
-### Unboxed proof row
+### Benchmark spread
 
-**Observed:** Under a Two-tone statement on white, place four figures with 80px column gaps. Keep units and signs deliberate: plus sign in the large figure, suffix on its baseline in Heading size, then a muted lowercase Stat-caption.
+**Observed:** On oat, a text column and a specimen or short player face a separate 604px paper figure. Rank comparison bars in aligned rows, explain the test in a 14px caption below a rule, and offer a Ruled reference link on the copy side.
 
-**Transfer:** Use a small set of real figures; show the unit, what was measured and any necessary qualification. For nonnumeric proof, use short verified designations with a smaller qualifier in the same hierarchy, not badges.
+**Transfer:** Use a measurable test with a named method, baseline and interpretive note. Move dense measurements into a tidy figure, not the headline.
 
-**Text style:** `stat` — Unica77 LL TT 400 · 120px/1.1 · tracking -0.02em
+### Proof as print
 
-### Capability triptych
+**Observed:** Pair a left-aligned stack of short outcome phrases with a 2×2 Shared-seam matrix of Proof tiles. The testimonial variation uses one 37.4px quote across two thirds of a parchment spread, with a vermilion quote-stat and caption beyond a vertical separator. For a major credential, a 604px-wide cover puts the 115.2px credential-display low on a 300px deep wine field, with pale metadata rows below and a ruled list of companion records to its right.
 
-**Observed:** On Neutral service panels, set the short product mark high, then anchor compact 24px two-tone sentences and Outline pills toward the bottom. Three 480×570px panels touch at their square edges. The dark company variant uses the petrol progression and inverse actions.
+**Transfer:** Use real citations or validations. Let one cover or figure dominate; keep the rest in a compact ledger.
 
-**Transfer:** Repeat the identifying mark or product name at the same height and let the copy form a single baseline group rather than filling the middle of the slabs.
+### Instrument exhibits
 
-**Text style:** `short-copy` — Unica77 LL TT 400 · 24px/1.2
+**Observed:** Paired demos combine a wine or olive header, reversed title, playback and a pale body of ruled facts. The developer split puts the Espresso terminal and small tab bar opposite a 5-column heading/benefits stack, with a small baseline of specs below. A coverage index puts 31.7px moving names in a 94px ruled strip, fades the ends and provides a pause control.
 
-### Black product reveal
+**Transfer:** Use the fan for scenarios and the terminal only for an actual developer feature; use the ruled ticker as a readable name index for supported formats, markets or integrations instead of a decorative stock ribbon.
 
-**Observed:** Black screen stage, 1440px tall at desktop. A roughly 680px-wide left-aligned text column sits near the horizontal center with 100px above it; the inverse statement and two inverse pills live there. Beneath, the nearly edge-to-edge tablet takes over and its lower edge is clipped. A short white buffer breaks before the closing tiles.
+### Implementation and objections
 
-**Transfer:** Use the black chapter as the most focused product look, and tune the device overlap so the picture and copy share a stage but never collide.
+**Observed:** Two implementation choices share one frame with checklist rows, then a four-step timeline starts with a 2px dark rule and uses fine vertical separators. The FAQ is a separate split, 5 columns for the heading and 7 for Question rows.
 
-**Text style:** `action-display` — Unica77 LL TT 400 · 36px/1.2 · tracking -0.02em
+**Transfer:** Compare genuine routes to adoption side by side and put process effort on its own timeline. Reserve FAQs for questions readers ask before committing.
 
-### Utility close
+### Monumental cream close
 
-**Observed:** Two Closing link tiles span the Card rail with a gray-left/lemon-right split, followed immediately by Footer link strip. Business conversion closes instead with an isolated gray Monumental capsule and 80px before the link strip; the company arc uses that capsule as an extra call before the paired tiles.
+**Observed:** Centered closing-display up to 980px wide; warm cream band about 1006px tall, with roughly 216px top padding. Center a narrow lead, then the matched CTA pair. After generous lower breathing room, the 300px field for Five rising strands runs edge to edge and meets the Dark sitemap directly.
 
-**Transfer:** Choose two next tasks with distinct intents and keep the only full lemon fill here on a default page. On a dedicated conversion ending, give one task the entire white field instead.
+**Transfer:** Restate the promise with a stronger reason to trust it, not a new topic. Keep the band architectural and give the graphic the entire width.
 
-**Text style:** `action-display` — Unica77 LL TT 400 · 36px/1.2 · tracking -0.02em
+**Text style:** `closing-display` — soehne 500 · 100.8px/0.96 · tracking -0.05em
 
-### Alternating halves
+### Serial chapters and split close
 
-**Only for:** partner and company chapters
+**Only for:** product walkthroughs
 
-**Observed:** Equal-width Chalk split and flush cover image, around 885px tall for a product chapter. Text is high with a 20px interval between eyebrow and 28px copy; the image carries the visual center. Alternate left-right across chapters. A story uses a longer text half and monochrome portrait; an orange arrow link appears on company product chapters.
+**Observed:** Use 112px chapter padding; 13px counter with orange current number and muted total sits above the 44px heading and short tour-prose. Alternate full diagrams below the header with side-by-side technical plates. One orange chapter presents a loop diagram and numbered ruled steps in white. After the compact credential strip and six-part accordion inventory, close with the 68px title on the left and supporting copy plus square black and outline actions to the right.
 
-**Transfer:** With minimal copy keep the panel deliberately sparse, and put the information-bearing subject or product name into the other half.
+**Transfer:** Make the index count match the actual narrative. Give each chapter one mechanism, then let a dense inventory carry secondary features.
 
-**Text style:** `chapter-copy` — Unica77 LL TT 400 · 28px/1.2 · tracking -0.01em
+**Text style:** `tour-heading` — soehne 600 · 44px/1.05 · tracking -0.04em
 
-### Report folio and ruled proof
+### Catalog and detail ledgers
 
-**Only for:** standalone reports
+**Only for:** solution pages
 
-**Observed:** Start under Report sticky strip with a three-part metadata row and horizontal rule, then a tightly led multi-line Report-display and narrow lede. Subsequent bands use a numbered mono cue with 6px dot, compact head on the left and right-aligned date or method metadata. Use a three-cell Report metric row, a square outline for a commitment, and the Ruled editorial figure, then a four-cell year strip whose final goal cell alone turns near-black.
+**Observed:** Use 80px bands and 48px leads. Catalog uses a heading with far-right tertiary link, 44px plain filter buttons (black selected), then the Catalog card grid. Detail uses 920px numbered ledgers with a light 32px index and bold small title, or 1020px rows pairing title and description across. A 128px light metric sits opposite a stack of 48px figures separated by rules; superscript bracket links point to a Sources list. Integration logos sit centered in a 6×2 ruled tray; credential badges sit in a 4-up tray, drawn as small sand-colored shields.
 
-**Transfer:** Treat the page as a numbered, typeset report; keep measure, figure annotation and source period visible instead of adding campaign imagery.
+**Transfer:** Use filterable grids only when there are meaningful groups. For one workflow, use numbered evidence, a definition panel and an ordered process rather than a miniature catalog.
 
-**Text style:** `report-display` — Helvetica Neue 500 · 104px/0.92 · tracking -0.04em
+**Text style:** `solution-heading` — soehne 600 · 48px/1 · tracking -0.04em
 
-### Report request and colophon
+### White editorial ending
 
-**Only for:** standalone reports
+**Only for:** white editorial pages
 
-**Observed:** On white with a black top rule and 96px padding, put Report-heading, short explanation and period/format metadata at left, Report request form at right; the two columns are separated by 57.6px. Below another dark rule, the footer places a wordmark and issue metadata opposite three utility columns, then a fine gray rule and three muted mono sign-off fragments.
+**Observed:** Solution pages place the FAQ title above the rows. After the FAQ (and bracketed sources when needed), a short left-aligned 48px close with 43px vertical insets has a 20px support line, then a compact amber action and plain text alternative. Tours instead use the split close. Both flow into the same fog sitemap: 40px top padding, wordmark opposite a white email field and black Subscribe button, seven columns with 16px gaps and uppercase labels, then copyright and small social icons.
 
-**Transfer:** Make the request the last substantial task. Let the colophon act as an index and publication record rather than a second sales block.
+**Transfer:** Keep the last action economical on white; use the footer for navigation and updates, not another sales pitch.
 
-**Text style:** `report-heading` — Helvetica Neue 500 · 46px/1.02 · tracking -0.03em
+**Text style:** `solution-heading` — soehne 600 · 48px/1 · tracking -0.04em
 
 ## Page flow
 
-**Storyline:** Immediate task or promise → product or context in a large scene → a distinct form of proof → deeper capabilities or explanation → next action → restrained sign-off.
+**Storyline:** Promise → show the product or mechanism → substantiate with named evidence → answer adoption and trust questions → restate the outcome → sitemap.
 
-### Consumer utility and product introduction
+### Flagship landing for a product that needs memorable demonstration and credibility
 
-1. **Immediate task** — Shallow atmospheric strip with a centered headline-sized capsule.
-2. **Product demonstration** — Two-tone promise, account actions and diagonal hardware close-up.
-3. **Quantified proof** — Unboxed four-figure row.
-4. **Capability overview** — Edge-to-edge gray service slabs.
-5. **Editorial proof** — Horizontal photo-story rail.
-6. **Conversion bridge** — Wide statement with paired pills and extra white field underneath.
-7. **Deeper product demonstration** — Black stage with narrow inverse statement and full-width diagonal tablet.
-8. **Closing action** — Gray and lemon utility tiles, then one-line footer.
+1. **Promise and demonstration** — Paper stage opening with playable specimen.
+2. **Social proof** — Small trust claim and two rows of quiet logos.
+3. **Capabilities and comparison** — Ruled selectors with inset workflow, benchmark spread, paired listening cards.
+4. **Quantified proof** — Quote and colored figure, then a ruled outcome matrix.
+5. **Trust and breadth** — Typographic credential cover, three technical columns, ruled ticker, grained fan and terminal exhibit.
+6. **Adoption and objections** — Two routes to implementation, ruled timeline, split FAQ.
+7. **Closing call** — Monumental cream close and dark sitemap.
 
-**Transfer:** Use this as the visual default for a service landing page with a repeatable user task; change the order to suit what a new reader already knows.
+**Transfer:** Reorder these around the new buyer’s strongest proof; retain the specimen staging, concentrated color, oversized figure and graphic close.
 
-### Partner acquisition and buying guidance
+### Technical walkthrough of the mechanism
 
-1. **Promise** — White two-tone hero over environmental media with paired pills.
-2. **Positioning and social proof** — Three plain claims lead into a chalk field of colorful, logo-led case cards.
-3. **Capability chapters** — Unboxed feature grid, then alternating sky plates and sparse text halves.
-4. **Product demonstration** — Large tool screen at right, with stacked use cases at left.
-5. **Compatibility** — Intro statement above a faintly ruled monochrome logo matrix.
-6. **Buying guidance** — Two yellow pricing panels with the same black action.
-7. **Closing call** — Single gray capsule on white, then slim footer with no utility tiles.
+1. **Promise** — Full-bleed dusk landscape with short CTA pair and dialogue fragment.
+2. **Capability chapters** — Numbered diagrams explain architecture, runtime, latency, safeguards, rollout and measurement; the improvement loop gets one orange inversion.
+3. **Interoperability** — Partner list and tower plate, then blue handset exhibit with channel tabs.
+4. **Assurance and detail** — Compact credential tray and indexed feature inventory.
+5. **Closing call** — Split white close, docs alternative and light subscription sitemap.
 
-**Transfer:** Separate partner identity color from your own brand accent and make the final lead action visually larger, not louder.
+**Transfer:** Use an illustrated metaphor with numbered plates for a complex mechanism, and alternate tall scenes with shallow explanatory diagrams.
 
-### Company scale, origins and invitation
+### Help a reader choose among use cases or industries
 
-1. **Scale hook** — Number-led white statement above a sculptural mass on a cool dark set.
-2. **Proof and origin** — Baseline numeral row, then a half-panel story against a grayscale portrait.
-3. **Capability overview** — Dark petrol triptych followed by two alternating product splits.
-4. **Invitation** — Full-width studio image fading to dark behind inverse copy and actions.
-5. **Identity and closing call** — Plain three-column statements, isolated gray capsule, then the standard two tiles and compact footer.
+1. **Promise and demonstration** — White split with pastel alternating transcript blocks and timestamp labels, followed by a logo strip.
+2. **Discovery** — Filterable use-case matrix, then a parallel category matrix on fog.
+3. **Proof** — Bordered quote with attribution and light numeric result.
+4. **Fit and assurance** — Partner and credential trays with small directional links.
+5. **Objections and closing call** — Single-column FAQ, brief amber-led close, light subscription sitemap.
 
-**Transfer:** Establish tangible scale before telling the story, and distinguish an organizational invitation from everyday product utilities.
+**Transfer:** Keep the right side of the hero a usable example and make every card searchable by task or audience, with one proof datum at the foot.
 
-### Standalone publication with data and access request
+### Explain one application in enough depth to support evaluation
 
-1. **Issue introduction** — Sticky index, volume metadata and a tightly wrapped typographic masthead.
-2. **Quantified proof** — Warm paper results band with three ruled data cells and a qualifying note.
-3. **Commitment** — White chapter with one thin-outlined declaration panel.
-4. **Method and trajectory** — Warm chapter with full-width ruled figure and a chronological actuals-to-target strip.
-5. **Closing request** — Left narrative and metadata beside a square form ending in a black submit strip.
-6. **Colophon** — Publication information, index, utility and contact links, plus a ruled three-part metadata line.
+1. **Promise and demonstration** — White hero with single specimen on haze, proof link and subsequent logo strip.
+2. **Definition and capability** — Definition panel, numbered benefit ledger, task-and-description ledger and short feature trio.
+3. **Assurance and adoption** — Plain-language trust band, badges in tray and four bordered implementation steps.
+4. **Quantified proof and fit** — One 128px anchor stat with cited rows, integration text and logo tray.
+5. **Objections, attribution and closing call** — Chevrons above a compact Sources list, amber-led close and light subscription sitemap.
 
-**Transfer:** Make scope and measurement boundaries legible, then separate the download request from the evidentiary chapters.
+**Transfer:** Use a quiet explanatory page with cited outcomes and a specific real-world sample; stay with one audience or job.
 
 ## Writing
 
-Matter-of-fact but forward-moving: make a short, assured claim, then explain what it means in practice. Reports use the same directness but qualify period, scope and method.
+Direct and unusually literal about what happens under pressure. A short confident claim is followed by the mechanism, the constraint or the test that makes it credible.
 
-**Do not copy:** Use your own identity, imagery and words; do not reuse another brand's wordmark, customer identities, operational claims, metrics, commitments or headline wording as your own. The examples below show the pattern only.
+**Do not copy:** Do not reuse another brand’s wordmark, proprietary art, named offerings, customer names or quotations, numerical results, certifications, or performance claims as your own. The examples below show phrasing, not facts for a new product.
 
-- **Addressing the reader:** Use you and your for tasks and outcomes, we for responsibility and company ability. In a report, name the measured subject and the period rather than leaning on we.
-- **Rhythm:** Short declarative opening, then a longer continuation that still sounds spoken. Sentence case and a period for claims; compact verbs and no terminal punctuation for action labels.
+- **Addressing the reader:** Use ‘you’ for decisions and outcomes. Let the product or team be the subject of action verbs rather than leaning on an abstract brand ‘we’.
+- **Rhythm:** Short sentence-case headlines, often a blunt contrast or two short sentences. Follow them with one or two plain sentences of more specific prose. No exclamation marks.
 
 | Role | Pattern | Typical length | Examples of the pattern |
 | --- | --- | --- | --- |
-| Opening utility | Verb plus familiar object; name the task directly. | 2–4 words | “Order with Genie” |
-| Promise | A short assertion with a clean pause; follow with a concrete explanation. | 4–8 words before the pause | “You ask, Genie finds it.”<br>“Dinner, said in one sentence.” |
-| Support | Explain what the reader can do, with a tangible object and result. | One sentence | “Say what you want, check your cart, and confirm when it looks right.” |
-| Metric caption | Name the measurement rather than adding a sales claim. | 2–5 words, longer when a qualifier is necessary | “restaurants across six cities” |
-| Report heading | State a comparative result plainly; give dates and method their own line. | 3–8 words | “Every sample intent, checked for violations.” |
+| Hero headline | Name the product or category and the hard case it handles. | 5–9 words | “Order food in one sentence.” |
+| Capability heading | Use a verb and the failure mode it prevents. | 4–9 words | “Block the dishes you can’t eat.” |
+| Support | Describe a mechanism and its consequence in plain sentences. | 1–2 sentences | “A dish with your allergen can’t enter the cart. The order waits for your yes.” |
+| Evidence caption | Put the scope and baseline directly below the number. | 4–12 words | “restaurants across six cities” |
+| Action | Verb plus the next tangible thing. | 2–5 words | “Try Genie”<br>“See how it works” |
+| Closing line | Restate the job in one decisive imperative. | 3–7 words | “Say what you want.”<br>“Order your usual.” |
 
-**Words and phrasing to use:** track; see; in one place; built around; and counting; verified; on request
+**Words and phrasing to use:** build; run; test; ship; in production; with full context; end to end; on your own systems
 
-**Avoid:** revolutionary; synergy; best-in-class without a measure; discover more today!
+**Avoid:** revolutionary; seamless transformation; unlock the future; magical; unprecedented; learn more when the destination can be named
 
 **Rules:**
 
-- Lead with the action verb for things the reader can do now, not a slogan disguised as a button.
-- Put the full stop before the change of tone, and make the continuation explain the opening rather than restating it.
-- In proof, use the actual unit and a direct lowercase caption; include the method next to any number that needs it.
-- In an editorial report, use middle dots for metadata and an em dash to separate the measured topic from a qualifier.
+- Lead with a real task and use verbs that imply an observable action.
+- For a metric give unit, baseline or time window, and a link to supporting detail when available.
+- State rollout, plan and testing constraints in prose or a small nearby caption, not in an asterisk wall.
+- Write FAQ headings in the reader’s language; start replies with the answer, then explain what happens.
 
 ## Do's and Don'ts
 
 ### Do
 
-- Use a 480px scene and a 173px capsule to make the first task obvious without a separate headline in the media.
-- Use 14px mono at 0.03em for marketing cues, with the left edge aligned to the statement.
-- Give ordinary actions 10px by 20px padding and a 180px radius; use the smaller 160px utility radius in the header.
-- Allow a 60px statement to use the full 1280px inner rail before an inversion.
-- Keep the bare figure and its 42px suffix on one baseline, with the caption directly below.
-- Clip story pictures at 20px corners with a 40px inset for the overlay type.
-- Give the two 300px closing destinations the same geometry even though only one is lemon.
-- Keep report dividers at 1px and the form fields square to maintain the printed-page feel.
+- Let the warm spread breathe with 144px chapter insets and 24px columns.
+- Keep the primary and alternative at 46px and one line of copy.
+- Use a shared outer 6px frame on a proof grid with 1px internal seams.
+- Pair the headline figure with a compact caption rather than an oversized explanatory label.
+- Put methodology beside or beneath the visual, set in 14px prose.
+- On tour chapters put the 13px index above the heading, not in a floating badge.
+- Use the narrow 16px directional arrow to distinguish a document link from a button.
 
 ### Don't
 
-- Do not bold the first half of a 42px or 48px two-tone heading to manufacture hierarchy.
-- Do not spread the lemon across normal feature bands or make each ordinary conversion pill yellow.
-- Do not add floating shadows to the black tablet scene or outline the product as a website card.
-- Do not turn 120px metrics into four separate framed charts or round the adjacent triptych.
-- Do not center the copy inside both 885px chapter halves; the visual centers, but the copy starts high and left.
-- Do not use the 40px pricing radius on standard photo or closing tiles.
-- Do not carry the opening navigation's two-line labels into the slim white strip.
-- Do not put a rounded marketing pill inside the report form where a flush black submit strip belongs.
+- Don’t use 9999px lozenges for the sales and trial buttons; the circular silhouette belongs to media controls.
+- Don’t paint every second band wine or plum; the large default surfaces are nearly neutral.
+- Don’t give every card a hovering shadow or a large rounded corner; use the faint coffee outline.
+- Don’t set technical figures in a wide sci-fi display face or body paragraphs in mono.
+- Don’t use amber buttons on the warm paper landing just because they appear in white editorial navigation.
+- Don’t convert the ruled task ledgers or FAQs into a grid of equal icon tiles.
+- Don’t put a heavy black bounding box around warm charts; keep the 22% coffee edge and small nearly square bars.
 
 ## Motion and responsive
 
@@ -637,34 +615,30 @@ Matter-of-fact but forward-moving: make a short, assured claim, then explain wha
 
 **Observed:**
 
-- Standard pill color, fill and edge transitions are 0.15s cubic-bezier(0.215, 0.61, 0.355, 1); footer link opacity uses the same timing.
-- Story card opacity transition is 0.2s ease-out. Closing link tiles declare transform and background-color at 0.15s with the standard marketing curve.
-- Marketing styles declare slide-in, reveal and reveal-button keyframes.
+- Declared warm button color transitions run at 0.16s; playback grows to 1.04 on hover. Compact editorial actions declare 0.15s color/transform transitions and 0.98 active scale.
+- The coverage name strip declares a 90s linear loop; logo marquee rules include a 60s linear loop.
 
 **Transfer:**
 
-- Keep the speed impression behind the capsule, not in moving words. A still with directional streaks preserves the composition without animation.
-- Treat the compact navigation as a separate settled composition; keep its utility pill in the same right-side position.
+- Keep interaction cues localized to the sample, the selection and the readout. Give the coverage strip a pause control and a static readable state.
 
 **Unknown:**
 
-- Opening loop duration, scroll thresholds, case flip trigger details and full choreography are not established.
+- Timing and easing of canvas playback and scroll-driven choreography are not specified.
 
 ### Responsive
 
 **Observed:**
 
-- Marketing styles have breakpoints at 720px and 721px; desktop root sizing is 1.11111vw for rem-based values. The report uses breakpoints at 680px, 760px, 860px and 880px with clamped headline values.
+- Declared styles cluster around 640px, 768px and 1024px. The warm hero grid declares a single-column layout below the large breakpoint; the catalog grid declares a two-column intermediate state.
 
 **Transfer:**
 
-- On narrow screens keep the shallow media strip and the headline-sized capsule distinct from the main promise. Reduce the capsule's horizontal padding to keep its verb and arrow on one line.
-- As design guidance, stack the two closing tiles and alternate media and copy in reading order; use two proof columns if the values fit, keeping suffixes attached.
-- Keep report tables and form reading order legible rather than shrinking metadata or compressing the columns to fit.
+- Stack warm promise over the stage at narrow widths, retaining the focused central object and visible action pair. Turn the fan into a horizontally scannable set without shrinking labels; let proof and task matrices reflow without breaking their ruled alignment.
 
 **Unknown:**
 
-- Exact narrow-screen navigation, media crops and layout reflow are not established.
+- Mobile proportions of the specimen well and the mobile fan choreography are unspecified.
 
 ## How to use this guide
 
@@ -675,25 +649,21 @@ Matter-of-fact but forward-moving: make a short, assured claim, then explain wha
 
 ## Twiggy Genie screens
 
-How the backend maps onto the components above. No new colors, type or radii.
+How the backend maps onto the components above. No new colors, type sizes or radii.
 
 | Screen or state | Data | Component |
 | --- | --- | --- |
-| Landing opener | None | Speed stage with Monumental capsule “Order with Genie” |
-| Sign up and profile | Email, password, address, city, diet, allergens, default budget | White canvas, Filled pill to save |
-| Chat | Streaming messages | White canvas; messages in `action` style |
-| Tool trace | Tool name and result summary | `eyebrow` for the tool name, muted ink for the summary |
-| Cart panel | Items, quantity, price, total, ETA | Chalk split; square edges |
-| Order preview | Confirmation: items, total, address | Cart panel with Filled pill “Confirm order” and Outline pill “Edit cart” |
-| Above ₹2,000 | High-value flag | Two-tone statement restating the total, then a second Filled pill |
-| Warnings and refusals | Over budget, allergen, diet, closed | Two-tone statement in ink and muted ink; no new alert color |
-| Order status | Placed, Accepted, Preparing, Out for delivery, Delivered, Cancelled | `eyebrow` label with `short-copy` status |
+| Landing opener | None | Paper stage opening: headline “Order food in one sentence.”, `lead`, Primary “Try Genie” and Outline “See how it works”; the Oat well holds a Specimen card showing a sample request, its readout and the preview, over two receding cream cards |
+| Sign up and profile | Email, password, address, city, diet, allergens, default budget | Warm editorial frame; Question-row style ruled fields; diet as a row of Outline buttons with the selected one filled; allergens as toggled Outline buttons; Primary button to save |
+| Chat | Streaming messages | Paper canvas; user messages in a 6px panel with the Panel outline; assistant text in `body`, no bubble |
+| Tool trace | Tool name and result summary | `readout` (v7Mono 14px) rows separated by Paper seam rules; 16px outline icons at 1.8px stroke, spinner then check |
+| Cart panel | Items, quantity, price, total, ETA | Shared-seam matrix on Oat; quantity stepper as small Outline buttons; total in `module-title` |
+| Order preview | Items, total, address, ETA, confirmation | Paper panel with Primary “Confirm order” and Outline “Edit cart” |
+| Above ₹2,000 | High-value flag | The total restated in `lead`, then a second Primary button |
+| Warnings and refusals | Over budget, allergen, diet, closed | `body` text with a Vermilion `eyebrow` category mark; no alert box |
+| Order status | Placed, Accepted, Preparing, Out for delivery, Delivered, Cancelled | Five-step timeline from the Implementation recipe: 2px dark rule, fine vertical separators, current step in Wine |
+| MCP page | Endpoint URL, test token | Espresso terminal with `code-body`, one Copy action, a small tab bar outside the window |
+| Eval results | Task success, violations, tool calls, latency, cost | Benchmark spread: ranked bars, `readout` numbers, method note in `caption`; report failures too |
+| Closing | None | Monumental cream close and Five rising strands, then the Dark sitemap |
 
-
-## Implementation rationale
-
-Inter remains the fallback for Unica77 so the same compact grotesk character survives when the licensed face is unavailable. IBM Plex Mono distinguishes machine-facing labels and traces from conversational copy. The blurred speed ribbons suggest lateral movement while staying behind the hero action. Arrows appear only where the destination or next action benefits from a directional cue.
-
-## Genie motion
-
-Keep motion on transform and opacity. The opener's speed bands drift slowly behind the capsule; landing sections reveal once as they enter view. The hero device types and clears its sample request in a quiet loop. Genie messages and tool traces enter with a short upward fade; cart rows enter and leave with the same restrained movement, and the total counts to its new value. Order progress advances as the status changes. Use the existing easing tokens where available, keep movement small, and honor `prefers-reduced-motion` by removing movement and loops.
+**Genie motion:** animate only transform and opacity. Messages and trace rows enter with a short upward fade, cart rows enter and leave the same way and the total counts to its new value, and the status timeline advances as the order changes. Buttons keep the declared 0.16s color transition. Honor `prefers-reduced-motion` by removing movement and loops.

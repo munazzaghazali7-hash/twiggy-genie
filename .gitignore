@@ -1,9 +1,11 @@
 node_modules
 .env
 .env.*
-*.zip
+!.env.example
 .DS_Store
+*.zip
 .next
-web/.next
 *.tsbuildinfo
-*.tsbuildinfo
+.vercel
+*.log
+coverage

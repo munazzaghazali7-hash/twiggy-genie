@@ -4,6 +4,29 @@ export type GateState = {
   highValueAcknowledged?: boolean;
 };
 
+export type CartSnapshotLike = {
+  restaurantId?: string | null;
+  total: number;
+  items: Array<{ dishId: string; qty: number; price: number }>;
+};
+
+export function previewMatchesCart(
+  preview: CartSnapshotLike | null | undefined,
+  cart: CartSnapshotLike | null | undefined,
+): boolean {
+  if (!preview || !cart) return false;
+  if (!cart.items?.length) return false;
+  if ((preview.restaurantId ?? null) !== (cart.restaurantId ?? null)) return false;
+  if (preview.total !== cart.total) return false;
+  if (preview.items.length !== cart.items.length) return false;
+  const sortKey = (items: CartSnapshotLike['items']) =>
+    items
+      .map(i => `${i.dishId}:${i.qty}:${i.price}`)
+      .sort()
+      .join('|');
+  return sortKey(preview.items) === sortKey(cart.items);
+}
+
 const YES_PATTERNS = [
   /^\s*(yes|yep|yeah|yup|sure|ok|okay|confirm|confirmed|go ahead|place it|place order|place the order|do it|yes please|yes confirm|yes,? place it|yes,? order it)\s*[.!]*\s*$/i,
   /\byes[, ]+(?:please\s+)?(?:confirm|place|order|go ahead)/i,

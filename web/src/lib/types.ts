@@ -56,6 +56,15 @@ export type ToolTrace = {
   isError?: boolean;
 };
 
+export type RecentDishOption = {
+  restaurantId: string;
+  restaurantName: string;
+  dishId: string;
+  name: string;
+  price: number;
+  spiceLevel?: number;
+};
+
 export type ChatMessage = {
   id: string;
   role: 'user' | 'assistant';
@@ -64,4 +73,5 @@ export type ChatMessage = {
   preview?: OrderPreview | null;
   order?: OrderRecord | null;
   mode?: 'llm' | 'local';
+  cartChoice?: { dishId: string; name: string; oldQty: number; newQty: number } | null;
 };

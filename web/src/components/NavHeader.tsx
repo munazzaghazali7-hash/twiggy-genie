@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { ArrowRight as PhosphorArrowRight, ForkKnife, Plugs, UserCircle } from '@phosphor-icons/react';
 import { getStoredToken } from '@/lib/api';
@@ -27,7 +28,7 @@ export function NavHeader({ mode = 'overlay' }: { mode?: 'overlay' | 'solid' }) 
   return (
     <header className={cls}>
       <Link href="/" className="nav-brand">
-        <span>twiggy</span>
+        <Image src="/twiggy-logo.svg" width={128} height={32} alt="Twiggy" />
       </Link>
 
       <nav className="nav-links t-nav" aria-label="Primary">
@@ -66,7 +67,7 @@ export function NavHeader({ mode = 'overlay' }: { mode?: 'overlay' | 'solid' }) 
         <Link href={hasToken ? '/profile' : '/auth'} className="pill-utility-secondary t-utility">
           {hasToken ? 'Profile' : 'Log in'}
         </Link>
-        <Link href="/genie" className="pill-utility-lemon t-utility">
+        <Link href="/genie" className="nav-primary t-utility">
           Order with Genie
         </Link>
       </div>
